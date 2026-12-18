@@ -1,0 +1,41 @@
+name: Déployer sur yachz.com
+
+# Se lance à chaque envoi sur la branche main,
+# ou à la main depuis l'onglet Actions (bouton « Run workflow »).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Un seul déploiement à la fois ; les suivants attendent leur tour.
+concurrency:
+  group: production-yachz
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Mise à jour du site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Préparer la connexion SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.YACHZ_DEPLOY_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Clé publique du serveur Namecheap (vérifiée)
+          echo '[162.0.232.191]:21098 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPB7TRVTznJfmZnUFAXswCCgirB1PJ746Lk3Gs179ORj' > ~/.ssh/known_hosts
+
+      - name: Lancer la mise à jour sur le serveur
+        # La clé ne peut lancer que le script ~/deploy-yachz.sh sur le serveur.
+        run: |
+          ssh -i ~/.ssh/deploy_key -p 21098 \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ServerAliveInterval=30 \
+            yachwejc@162.0.232.191
+
+      - name: Nettoyer
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
