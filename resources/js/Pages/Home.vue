@@ -8,12 +8,18 @@ import StoreFlash from '../Components/StoreFlash.vue';
 const props = defineProps({
     slides: { type: Array, required: true },
     products: { type: Array, required: true },
-    services: { type: Array, required: true },
 });
 
 const activeSlide = ref(0);
 const active = computed(() => props.slides[activeSlide.value]);
 const settings = usePage().props.siteSettings;
+const copy = settings.copy;
+const services = Array.from({ length: 4 }, (_, index) => ({
+    number: String(index + 1).padStart(2, '0'),
+    title: copy[`accueil_service_${index + 1}_title`],
+    image: copy[`accueil_service_${index + 1}_image`],
+}));
+const slideLabel = (index) => copy.accueil_slider_show.replace('{number}', String(index + 1));
 const whatsappDigits = computed(() => {
     let digits = String(settings.whatsapp_number || '0142089386').replace(/\D/g, '');
     if (digits.startsWith('00')) digits = digits.slice(2);
@@ -61,7 +67,7 @@ function closeTeamVideo() {
         <StoreHeader />
         <StoreFlash />
         <main>
-            <section id="accueil" class="hero" aria-roledescription="carrousel" aria-label="Découvrir YACHZ">
+            <section id="accueil" class="hero" aria-roledescription="carrousel" :aria-label="copy.accueil_hero_label">
                 <div class="hero-image" :key="active.image" :style="{ '--hero-background': `url('${active.image}')` }"><img :src="active.image" :alt="active.alt"></div>
                 <div class="hero-shade"></div>
                 <div class="hero-content" aria-live="polite" aria-atomic="true">
@@ -70,34 +76,34 @@ function closeTeamVideo() {
                     <p class="hero-description">{{ active.description }}</p>
                     <div class="hero-actions">
                         <a class="button button-white" :href="active.href">{{ active.cta }} <span aria-hidden="true">↗</span></a>
-                        <a class="text-link text-link-light" href="#services">Tu as un projet ? Parlons-en <span aria-hidden="true">→</span></a>
+                        <a class="text-link text-link-light" href="#services">{{ copy.accueil_project_link }} <span aria-hidden="true">→</span></a>
                     </div>
                 </div>
 
                 <div class="hero-bottom">
-                    <span class="hero-caption">MOBILIER · CRÉATION · PRODUCTIVITÉ</span>
-                    <div class="slider-controls" aria-label="Commandes du carrousel">
-                        <button class="slider-arrow" type="button" aria-label="Diapositive précédente" @click="previousSlide">←</button>
-                        <button v-for="(slide, index) in slides" :key="slide.title" class="slider-dot" :class="{ 'is-active': activeSlide === index }" type="button" :aria-label="`Afficher la diapositive ${index + 1}`" :aria-current="activeSlide === index ? 'true' : undefined" @click="goToSlide(index)"></button>
+                    <span class="hero-caption">{{ copy.accueil_hero_caption }}</span>
+                    <div class="slider-controls" :aria-label="copy.accueil_hero_label">
+                        <button class="slider-arrow" type="button" :aria-label="copy.accueil_slider_previous" @click="previousSlide">←</button>
+                        <button v-for="(slide, index) in slides" :key="slide.title" class="slider-dot" :class="{ 'is-active': activeSlide === index }" type="button" :aria-label="slideLabel(index)" :aria-current="activeSlide === index ? 'true' : undefined" @click="goToSlide(index)"></button>
                         <span class="slider-count">0{{ activeSlide + 1 }} <i>/</i> 0{{ slides.length }}</span>
-                        <button class="slider-arrow" type="button" aria-label="Diapositive suivante" @click="nextSlide">→</button>
+                        <button class="slider-arrow" type="button" :aria-label="copy.accueil_slider_next" @click="nextSlide">→</button>
                     </div>
                 </div>
             </section>
 
-            <section class="service-strip" aria-label="Informations pratiques">
-                <div><span class="strip-icon">01</span><p>Paiement<br><b>À la livraison</b></p></div>
-                <div><span class="strip-icon">02</span><p>Au choix<br><b>Espèces ou Mobile Money</b></p></div>
-                <div><span class="strip-icon">03</span><p>Livraison gratuite<br><b>Cotonou · Abomey-Calavi · Porto-Novo</b></p></div>
+            <section class="service-strip" :aria-label="copy.accueil_information_label">
+                <div><span class="strip-icon">01</span><p>{{ copy.accueil_strip_payment_label }}<br><b>{{ copy.accueil_strip_payment_value }}</b></p></div>
+                <div><span class="strip-icon">02</span><p>{{ copy.accueil_strip_method_label }}<br><b>{{ copy.accueil_strip_method_value }}</b></p></div>
+                <div><span class="strip-icon">03</span><p>{{ copy.accueil_strip_delivery_label }}<br><b>{{ copy.accueil_strip_delivery_value }}</b></p></div>
             </section>
 
             <section id="bureaux" class="section collection-section">
                 <div class="section-heading">
                     <div>
-                        <p class="eyebrow"><span></span>LA COLLECTION</p>
-                        <h2>La base de ton<br><em>espace idéal.</em></h2>
+                        <p class="eyebrow"><span></span>{{ copy.accueil_collection_eyebrow }}</p>
+                        <h2>{{ copy.accueil_collection_title }}</h2>
                     </div>
-                    <p class="section-intro">Des bureaux et des équipements à choisir selon ton espace, ton usage et ta façon de travailler.</p>
+                    <p class="section-intro">{{ copy.accueil_collection_description }}</p>
                 </div>
 
                 <div class="product-grid">
@@ -113,32 +119,32 @@ function closeTeamVideo() {
                         </div>
                     </a>
                 </div>
-                <a class="button button-dark collection-cta" href="#setups">Découvrir les setups <span aria-hidden="true">→</span></a>
+                <a class="button button-dark collection-cta" href="#setups">{{ copy.accueil_collection_button }} <span aria-hidden="true">→</span></a>
             </section>
 
             <section id="setups" class="setup-feature">
                 <div class="setup-photo">
-                    <img :src="'/images/products/photo_2026-12-14_19-28-20.webp'" alt="Setup de bureau YACHZ avec écran et chaise" loading="lazy">
-                    <span class="photo-label">INSPIRATION · YACHZ</span>
+                    <img :src="copy.accueil_setup_image" :alt="copy.accueil_setup_image_alt" loading="lazy">
+                    <span class="photo-label">{{ copy.accueil_setup_photo_label }}</span>
                 </div>
                 <div class="setup-copy">
-                    <p class="eyebrow eyebrow-light"><span></span>UN SETUP QUI TE RESSEMBLE</p>
-                    <h2>Tout commence<br>par <em>ton usage.</em></h2>
-                    <p>Gaming, trading, création, études ou télétravail : YACHZ imagine des ensembles adaptés à différents profils et accompagne chacun dans le choix de son espace.</p>
-                    <a class="button button-outline-light" href="#inspiration">Trouver l’inspiration <span aria-hidden="true">↗</span></a>
-                    <div class="setup-indexes"><span>GAMER</span><span>TRADER</span><span>CRÉATEUR</span><span>TÉLÉTRAVAIL</span></div>
+                    <p class="eyebrow eyebrow-light"><span></span>{{ copy.accueil_setup_eyebrow }}</p>
+                    <h2>{{ copy.accueil_setup_title }}</h2>
+                    <p>{{ copy.accueil_setup_description }}</p>
+                    <a class="button button-outline-light" href="#inspiration">{{ copy.accueil_setup_button }} <span aria-hidden="true">↗</span></a>
+                    <div class="setup-indexes"><span>{{ copy.accueil_setup_profile_1 }}</span><span>{{ copy.accueil_setup_profile_2 }}</span><span>{{ copy.accueil_setup_profile_3 }}</span><span>{{ copy.accueil_setup_profile_4 }}</span></div>
                 </div>
             </section>
 
             <section id="services" class="section services-section">
                 <div class="section-heading services-heading">
                     <div>
-                        <p class="eyebrow"><span></span>AU-DELÀ DU MOBILIER</p>
-                        <h2>Un projet ?<br><em>On le construit.</em></h2>
+                        <p class="eyebrow"><span></span>{{ copy.accueil_services_eyebrow }}</p>
+                        <h2>{{ copy.accueil_services_title }}</h2>
                     </div>
                     <div class="services-side-copy">
-                        <p>Des solutions sur mesure pour les particuliers, les entreprises et les espaces de travail.</p>
-                        <a class="text-link" href="#devis">Parler de ton projet <span aria-hidden="true">↗</span></a>
+                        <p>{{ copy.accueil_services_description }}</p>
+                        <a class="text-link" href="#devis">{{ copy.accueil_services_link }} <span aria-hidden="true">↗</span></a>
                     </div>
                 </div>
 
@@ -150,47 +156,47 @@ function closeTeamVideo() {
                 </div>
 
                 <div id="devis" class="quote-banner">
-                    <div><span class="quote-kicker">YACHZ · SERVICES</span><h3>Parle-nous de ton espace.</h3></div>
-                    <a class="button button-white" href="/services">Demander un devis <span aria-hidden="true">↗</span></a>
+                    <div><span class="quote-kicker">{{ copy.accueil_quote_kicker }}</span><h3>{{ copy.accueil_quote_title }}</h3></div>
+                    <a class="button button-white" href="/services">{{ copy.accueil_quote_button }} <span aria-hidden="true">↗</span></a>
                 </div>
             </section>
 
             <section id="inspiration" class="inspiration-section">
                 <div class="inspiration-copy">
-                    <p class="eyebrow eyebrow-light"><span></span>INSPIRATION</p>
-                    <h2>Le setup est<br><em>personnel.</em></h2>
-                    <p>Un bureau pensé pour les longues sessions. Un coin de travail à la maison. Un espace qui donne envie de créer.</p>
-                    <a class="text-link text-link-light" href="#bureaux">Découvrir les bureaux <span aria-hidden="true">→</span></a>
+                    <p class="eyebrow eyebrow-light"><span></span>{{ copy.accueil_inspiration_eyebrow }}</p>
+                    <h2>{{ copy.accueil_inspiration_title }}</h2>
+                    <p>{{ copy.accueil_inspiration_description }}</p>
+                    <a class="text-link text-link-light" href="#bureaux">{{ copy.accueil_inspiration_button }} <span aria-hidden="true">→</span></a>
                 </div>
                 <div class="inspiration-photos">
-                    <figure class="inspiration-photo inspiration-photo-tall"><img :src="'/images/products/photo_2026-12-14_19-27-25.webp'" alt="Setup gaming avec bureau et éclairage d’ambiance" loading="lazy"><figcaption>01 / GAMING</figcaption></figure>
-                    <figure class="inspiration-photo inspiration-photo-short"><img :src="'/images/products/photo_2026-12-14_19-28-11.webp'" alt="Espace de travail aménagé à domicile" loading="lazy"><figcaption>02 / TRAVAIL</figcaption></figure>
+                    <figure class="inspiration-photo inspiration-photo-tall"><img :src="copy.accueil_inspiration_image_1" :alt="copy.accueil_inspiration_image_1_alt" loading="lazy"><figcaption>{{ copy.accueil_inspiration_caption_1 }}</figcaption></figure>
+                    <figure class="inspiration-photo inspiration-photo-short"><img :src="copy.accueil_inspiration_image_2" :alt="copy.accueil_inspiration_image_2_alt" loading="lazy"><figcaption>{{ copy.accueil_inspiration_caption_2 }}</figcaption></figure>
                 </div>
             </section>
 
             <section id="team-yachz" class="section team-videos-section">
                 <div class="team-videos-heading">
                     <div>
-                        <p class="eyebrow"><span></span>LA COMMUNAUTÉ YACHZ</p>
-                        <h2>Rejoins la<br><em>Team YACHZ.</em></h2>
+                        <p class="eyebrow"><span></span>{{ copy.accueil_community_eyebrow }}</p>
+                        <h2>{{ copy.accueil_community_title }}</h2>
                     </div>
-                    <p>Ils ont commencé leur setup. À ton tour. Vidéos de nos clients, publiées avec leur accord.</p>
+                    <p>{{ copy.accueil_community_description }}</p>
                 </div>
                 <div class="team-videos-grid">
                     <article v-for="video in teamVideos" :key="video.file" class="team-video-card">
-                        <button class="team-video-preview" type="button" :aria-label="`Lire la vidéo ${video.number} de la Team YACHZ`" @click="selectedTeamVideo = video">
+                        <button class="team-video-preview" type="button" :aria-label="copy.accueil_video_play.replace('{number}', video.number)" @click="selectedTeamVideo = video">
                             <video muted playsinline preload="metadata" tabindex="-1" aria-hidden="true">
                                 <source :src="video.file" type="video/mp4">
                             </video>
                             <span class="team-video-play" aria-hidden="true">▶</span>
                         </button>
-                        <div class="team-video-caption"><span>TEAM YACHZ</span><span>{{ video.number }} / 06</span></div>
+                        <div class="team-video-caption"><span>{{ copy.accueil_community_eyebrow }}</span><span>{{ copy.accueil_video_count.replace('{number}', video.number) }}</span></div>
                     </article>
                 </div>
                 <Teleport to="body">
                     <div v-if="selectedTeamVideo" class="team-video-modal" role="presentation" @click.self="closeTeamVideo" @keydown.esc="closeTeamVideo">
-                        <div class="team-video-dialog" role="dialog" aria-modal="true" aria-label="Vidéo de la Team YACHZ">
-                            <button class="team-video-close" type="button" aria-label="Fermer la vidéo" @click="closeTeamVideo">×</button>
+                        <div class="team-video-dialog" role="dialog" aria-modal="true" :aria-label="copy.accueil_video_dialog">
+                            <button class="team-video-close" type="button" :aria-label="copy.accueil_video_close" @click="closeTeamVideo">×</button>
                             <video :key="selectedTeamVideo.file" controls autoplay playsinline>
                                 <source :src="selectedTeamVideo.file" type="video/mp4">
                                 Votre navigateur ne peut pas lire cette vidéo.
@@ -202,26 +208,26 @@ function closeTeamVideo() {
 
             <section id="aide" class="section faq-section">
                 <div class="faq-title">
-                    <p class="eyebrow"><span></span>INFORMATIONS PRATIQUES</p>
-                    <h2>Des questions ?<br><em>On t’explique.</em></h2>
+                    <p class="eyebrow"><span></span>{{ copy.accueil_faq_eyebrow }}</p>
+                    <h2>{{ copy.accueil_faq_title }}</h2>
                 </div>
                 <div class="faq-list">
                     <details>
-                        <summary>Comment régler ma commande ? <span aria-hidden="true">+</span></summary>
-                        <p>Le paiement se fait à la livraison. Tu peux régler le montant de ta commande en espèces ou par Mobile Money directement au livreur.</p>
+                        <summary>{{ copy.accueil_faq_q1 }} <span aria-hidden="true">+</span></summary>
+                        <p>{{ copy.accueil_faq_a1 }}</p>
                     </details>
                     <details>
-                        <summary>Comment fonctionne la livraison ? <span aria-hidden="true">+</span></summary>
-                        <p>La livraison est gratuite à Cotonou, Abomey-Calavi et Porto-Novo. Pour une autre ville, l’équipe YACHZ confirmera la possibilité de livraison et les frais avant de valider la commande.</p>
+                        <summary>{{ copy.accueil_faq_q2 }} <span aria-hidden="true">+</span></summary>
+                        <p>{{ copy.accueil_faq_a2 }}</p>
                     </details>
                     <details>
-                        <summary>Peux-tu aménager un espace sur mesure ? <span aria-hidden="true">+</span></summary>
-                        <p>Oui. YACHZ propose des setups clé en main, l’aménagement de bureaux et d’espaces de coworking, ainsi que la fabrication sur mesure.</p>
+                        <summary>{{ copy.accueil_faq_q3 }} <span aria-hidden="true">+</span></summary>
+                        <p>{{ copy.accueil_faq_a3 }}</p>
                     </details>
                     <details>
-                        <summary>Comment poser une question avant de commander ? <span aria-hidden="true">+</span></summary>
-                        <p>Écris-nous sur WhatsApp : l’équipe YACHZ pourra répondre à tes questions avant ta commande.</p>
-                        <a class="text-link" :href="whatsappHref" target="_blank" rel="noopener noreferrer">Écrire à YACHZ sur WhatsApp <span aria-hidden="true">↗</span></a>
+                        <summary>{{ copy.accueil_faq_q4 }} <span aria-hidden="true">+</span></summary>
+                        <p>{{ copy.accueil_faq_a4 }}</p>
+                        <a class="text-link" :href="whatsappHref" target="_blank" rel="noopener noreferrer">{{ copy.accueil_faq_whatsapp_link }} <span aria-hidden="true">↗</span></a>
                     </details>
                 </div>
             </section>

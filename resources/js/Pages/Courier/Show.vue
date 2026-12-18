@@ -5,6 +5,7 @@ import StoreHeader from '../../Components/StoreHeader.vue';
 
 const props = defineProps({ order: { type: Object, required: true }, token: { type: String, required: true } });
 const page = usePage();
+const copy = page.props.siteSettings.copy;
 const form = useForm({ proof: null, confirmation: false, payment_received: false });
 const active = props.order.status === 'out_for_delivery';
 
@@ -21,32 +22,32 @@ function submit() {
     <div id="top" class="site-shell">
         <StoreHeader />
         <main class="store-page courier-page">
-            <div class="breadcrumb"><a href="/">Accueil</a><span>/</span><span>Espace livreur</span></div>
-            <header class="store-page-heading"><p class="eyebrow"><span></span>ESPACE LIVREUR</p><h1>Course <span>{{ order.number }}</span></h1><p>Consulte les informations utiles à cette livraison.</p></header>
+            <div class="breadcrumb"><a href="/">{{ copy.navigation_home }}</a><span>/</span><span>{{ copy.livreur_breadcrumb }}</span></div>
+            <header class="store-page-heading"><p class="eyebrow"><span></span>{{ copy.livreur_eyebrow }}</p><h1>{{ copy.livreur_title }} <span>{{ order.number }}</span></h1><p>{{ copy.livreur_description }}</p></header>
             <p v-if="page.props.flash?.success" class="tracking-result">{{ page.props.flash.success }}</p>
             <section class="courier-order-card">
-                <div class="admin-panel-heading"><div><p class="eyebrow"><span></span>STATUT</p><h2>{{ order.status === 'delivered' ? 'Livrée' : order.status === 'out_for_delivery' ? 'En cours de livraison' : 'En préparation' }}</h2></div></div>
-                <h2>Client</h2>
+                <div class="admin-panel-heading"><div><p class="eyebrow"><span></span>{{ copy.livreur_status_label }}</p><h2>{{ order.status === 'delivered' ? copy.livreur_status_delivered : order.status === 'out_for_delivery' ? copy.livreur_status_out_for_delivery : copy.livreur_status_preparing }}</h2></div></div>
+                <h2>{{ copy.livreur_customer }}</h2>
                 <p><strong>{{ order.customer_name }}</strong></p>
-                <p><a :href="`tel:${order.phone}`">Téléphone : {{ order.phone }}</a></p>
-                <p><a :href="`https://wa.me/${order.whatsapp_phone.replace(/\D/g, '')}`" target="_blank" rel="noopener">Contacter sur WhatsApp</a></p>
-                <h2>Adresse</h2>
+                <p><a :href="`tel:${order.phone}`">{{ copy.livreur_phone }} : {{ order.phone }}</a></p>
+                <p><a :href="`https://wa.me/${order.whatsapp_phone.replace(/\D/g, '')}`" target="_blank" rel="noopener">{{ copy.livreur_whatsapp }}</a></p>
+                <h2>{{ copy.livreur_address }}</h2>
                 <p>{{ order.district }}, {{ order.city }}</p>
-                <p v-if="order.landmark">Repère : {{ order.landmark }}</p>
-                <h2>Articles</h2>
+                <p v-if="order.landmark">{{ copy.livreur_landmark }} : {{ order.landmark }}</p>
+                <h2>{{ copy.livreur_items }}</h2>
                 <ul><li v-for="(item, index) in order.items" :key="index">{{ item.quantity }} × {{ item.name }}<small v-if="item.variant"> · {{ item.variant }}</small></li></ul>
-                <div class="courier-collection-due"><b>À encaisser : {{ new Intl.NumberFormat('fr-FR').format(order.total) }} XOF</b><span>Mode choisi : {{ order.cod_payment_type === 'mobile_money' ? 'Mobile Money' : 'Espèces' }}</span></div>
-                <p v-if="order.status === 'delivered'" class="courier-delivered-note">Livraison confirmée le {{ order.delivered_at }}. Paiement enregistré comme encaissé. Merci.</p>
+                <div class="courier-collection-due"><b>{{ copy.livreur_to_collect }} : {{ new Intl.NumberFormat('fr-FR').format(order.total) }} XOF</b><span>{{ copy.livreur_payment_method }} : {{ order.cod_payment_type === 'mobile_money' ? copy.commande_mobile_money : copy.livreur_cash }}</span></div>
+                <p v-if="order.status === 'delivered'" class="courier-delivered-note">{{ copy.livreur_delivered_note.replace('{date}', order.delivered_at) }}</p>
                 <form v-else-if="active" class="courier-proof-form" @submit.prevent="submit">
-                    <h2>Confirmer la livraison</h2>
-                    <label class="terms-choice"><input v-model="form.payment_received" type="checkbox" required><span>J’ai encaissé {{ new Intl.NumberFormat('fr-FR').format(order.total) }} XOF selon le mode indiqué.</span></label>
+                    <h2>{{ copy.livreur_confirm_delivery }}</h2>
+                    <label class="terms-choice"><input v-model="form.payment_received" type="checkbox" required><span>{{ copy.livreur_payment_received.replace('{amount}', new Intl.NumberFormat('fr-FR').format(order.total)) }}</span></label>
                     <small v-if="form.errors.payment_received" class="field-error">{{ form.errors.payment_received }}</small>
-                    <label class="form-field">Photo de preuve (JPEG, PNG ou WebP, 5 Mo maximum)<input type="file" accept="image/jpeg,image/png,image/webp" required @change="chooseProof"><small v-if="form.errors.proof">{{ form.errors.proof }}</small></label>
-                    <label class="terms-choice"><input v-model="form.confirmation" type="checkbox" required><span>Je confirme avoir remis la commande au client.</span></label>
+                    <label class="form-field">{{ copy.livreur_proof_label }}<input type="file" accept="image/jpeg,image/png,image/webp" required @change="chooseProof"><small v-if="form.errors.proof">{{ form.errors.proof }}</small></label>
+                    <label class="terms-choice"><input v-model="form.confirmation" type="checkbox" required><span>{{ copy.livreur_confirmation }}</span></label>
                     <small v-if="form.errors.confirmation" class="field-error">{{ form.errors.confirmation }}</small>
-                    <button class="button button-dark" type="submit" :disabled="form.processing || !form.proof">{{ form.processing ? 'Enregistrement…' : 'Confirmer comme livrée' }} <span>→</span></button>
+                    <button class="button button-dark" type="submit" :disabled="form.processing || !form.proof">{{ form.processing ? copy.livreur_processing : copy.livreur_submit }} <span>→</span></button>
                 </form>
-                <p v-else class="courier-delivered-note">La course sera disponible ici dès qu’elle passera au statut « En livraison ».</p>
+                <p v-else class="courier-delivered-note">{{ copy.livreur_not_active }}</p>
             </section>
         </main>
         <StoreFooter />

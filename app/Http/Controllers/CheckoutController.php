@@ -24,7 +24,7 @@ class CheckoutController extends Controller
         $items = $contents->fromSession($request->session()->get('cart', []), $request->session()->get('cart_assembly', []), $request->session()->get('cart_options', []));
 
         if ($items->isEmpty()) {
-            return redirect()->route('catalog.index')->with('notice', 'Ajoute un article au panier pour continuer.');
+            return redirect()->route('catalog.index')->with('notice', SiteContent::get('copy', SiteContent::defaults()['copy'])['messages_checkout_empty_start']);
         }
 
         return Inertia::render('Checkout/Index', [
@@ -53,7 +53,7 @@ class CheckoutController extends Controller
         $cart = $request->session()->get('cart', []);
 
         if ($cart === []) {
-            return redirect()->route('catalog.index')->with('notice', 'Ton panier est vide.');
+            return redirect()->route('catalog.index')->with('notice', SiteContent::get('copy', SiteContent::defaults()['copy'])['messages_checkout_empty_submit']);
         }
 
         $assemblyChoices = $request->session()->get('cart_assembly', []);

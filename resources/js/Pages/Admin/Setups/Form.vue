@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import AdminLayout from '../../../Components/AdminLayout.vue';
 
@@ -8,9 +9,11 @@ const form = useForm({
     profile: props.setup?.profile ?? '',
     description: props.setup?.description ?? '',
     discount_percent: props.setup?.discount_percent ?? 0,
+    image: null,
     items: props.setup?.items?.length ? props.setup.items.map((item) => ({ ...item })) : [{ product_id: '', quantity: 1 }, { product_id: '', quantity: 1 }],
     is_active: props.setup?.is_active ?? true,
 });
+const imagePreview = computed(() => form.image ? URL.createObjectURL(form.image) : props.setup?.image_path ?? null);
 
 function addItem() {
     if (form.items.length < 15) form.items.push({ product_id: '', quantity: 1 });
@@ -22,7 +25,8 @@ function removeItem(index) {
 
 function submit() {
     const url = props.setup ? `/admin/setups/${props.setup.id}` : '/admin/setups';
-    props.setup ? form.put(url) : form.post(url);
+    form.transform((data) => ({ ...data, ...(props.setup ? { _method: 'put' } : {}) }));
+    form.post(url, { forceFormData: true });
 }
 </script>
 
@@ -34,6 +38,8 @@ function submit() {
                 <label class="form-field">Profil<select v-model="form.profile" required><option disabled value="">Choisir un profil</option><option v-for="profile in profiles" :key="profile" :value="profile">{{ profile }}</option></select><small v-if="form.errors.profile">{{ form.errors.profile }}</small></label>
                 <label class="form-field form-field-wide">Description<textarea v-model="form.description" rows="3" maxlength="5000"></textarea><small v-if="form.errors.description">{{ form.errors.description }}</small></label>
                 <label class="form-field">Remise du pack (%)<input v-model.number="form.discount_percent" type="number" min="0" max="50" required><small v-if="form.errors.discount_percent">{{ form.errors.discount_percent }}</small></label>
+                <label class="form-field form-field-wide">Image du setup<input type="file" accept="image/jpeg,image/png,image/webp" @input="form.image = $event.target.files?.[0] ?? null"><small>JPEG, PNG ou WebP, 5 Mo maximum.</small><small v-if="form.errors.image">{{ form.errors.image }}</small></label>
+                <img v-if="imagePreview" class="admin-image-preview" :src="imagePreview" alt="Aperçu de l’image du setup">
             </div>
             <div class="setup-items-heading"><h2>Produits du setup</h2><button class="admin-text-button" type="button" @click="addItem">+ Ajouter un produit</button></div>
             <small v-if="form.errors.items" class="field-error">{{ form.errors.items }}</small>

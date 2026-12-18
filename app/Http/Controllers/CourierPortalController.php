@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\SiteContent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +43,7 @@ class CourierPortalController extends Controller
 
     public function delivered(Request $request, string $token): RedirectResponse
     {
+        $copy = SiteContent::get('copy', SiteContent::defaults()['copy']);
         $request->validate([
             'proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'confirmation' => ['accepted'],
@@ -73,7 +75,7 @@ class CourierPortalController extends Controller
             throw $exception;
         }
 
-        return back()->with('success', 'Livraison confirmée. Merci.');
+        return back()->with('success', $copy['messages_courier_delivery_success']);
     }
 
     private function findOrder(string $token): Order

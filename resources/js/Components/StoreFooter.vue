@@ -1,16 +1,22 @@
+<script setup>
+import { usePage } from '@inertiajs/vue3';
+
+const copy = usePage().props.siteSettings.copy;
+</script>
+
 <template>
     <footer class="site-footer">
         <div class="footer-top">
-            <a class="wordmark footer-wordmark" href="/">YACHZ<span>®</span></a>
-            <p>Mobilier pour le travail,<br>le gaming et la création.</p>
-            <a class="back-top" href="#top">Retour en haut <span aria-hidden="true">↑</span></a>
+            <a class="wordmark footer-wordmark" href="/">{{ copy.navigation_announcement_brand }}<span>®</span></a>
+            <p>{{ copy.navigation_footer_description }}</p>
+            <a class="back-top" href="#top">{{ copy.navigation_back_to_top }} <span aria-hidden="true">↑</span></a>
         </div>
         <div class="footer-bottom">
-            <span>© YACHZ</span>
-            <span>Bénin · Franc CFA (XOF)</span>
-            <a href="/suivi">Suivre une commande</a>
-            <a href="/avis-support">Avis et service après-vente</a>
-            <a href="/admin/login">Administration</a>
+            <span>{{ copy.navigation_copyright }}</span>
+            <span>{{ copy.navigation_country_currency }}</span>
+            <a href="/suivi">{{ copy.navigation_track_order }}</a>
+            <a href="/avis-support">{{ copy.navigation_feedback }}</a>
+            <a href="/admin/login">{{ copy.navigation_admin }}</a>
         </div>
     </footer>
 </template>

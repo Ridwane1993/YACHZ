@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CustomerFeedback;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\SiteContent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -26,6 +27,7 @@ class CustomerFeedbackController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $copy = SiteContent::get('copy', SiteContent::defaults()['copy']);
         $data = $request->validate([
             'type' => ['required', Rule::in(['review', 'support'])],
             'order_number' => ['required', 'string', 'max:40'],
@@ -41,7 +43,7 @@ class CustomerFeedbackController extends Controller
             ->first();
 
         if (! $order) {
-            return back()->withErrors(['order_number' => 'Commande introuvable avec ce numéro et ce téléphone.'])->withInput();
+            return back()->withErrors(['order_number' => $copy['messages_feedback_order_not_found']])->withInput();
         }
 
         if ($data['type'] === 'review') {
@@ -53,10 +55,10 @@ class CustomerFeedbackController extends Controller
                 return back()->withErrors($validator)->withInput();
             }
             if ($order->status !== 'delivered') {
-                return back()->withErrors(['order_number' => 'Un avis peut être publié après la livraison de la commande.'])->withInput();
+                return back()->withErrors(['order_number' => $copy['messages_feedback_review_after_delivery']])->withInput();
             }
             if (CustomerFeedback::query()->where('order_id', $order->id)->where('product_id', $data['product_id'])->where('type', 'review')->exists()) {
-                return back()->withErrors(['product_id' => 'Un avis a déjà été envoyé pour ce produit et cette commande.'])->withInput();
+                return back()->withErrors(['product_id' => $copy['messages_feedback_duplicate_review']])->withInput();
             }
         }
 
@@ -73,7 +75,7 @@ class CustomerFeedbackController extends Controller
         ]);
 
         return back()->with('success', $data['type'] === 'review'
-            ? 'Merci pour ton avis. Il sera publié après validation.'
-            : 'Ta demande SAV a été transmise à l’équipe YACHZ.');
+            ? $copy['messages_feedback_review_success']
+            : $copy['messages_feedback_support_success']);
     }
 }

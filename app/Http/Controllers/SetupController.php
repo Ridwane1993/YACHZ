@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\SiteContent;
 use App\Models\Setup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,6 +32,7 @@ class SetupController extends Controller
 
     public function addToCart(Request $request, Setup $setup): RedirectResponse
     {
+        $copy = SiteContent::get('copy', SiteContent::defaults()['copy']);
         abort_unless($setup->is_active, 404);
         $setup->load('products');
         $cart = $request->session()->get('cart', []);
@@ -40,7 +42,7 @@ class SetupController extends Controller
             $newQuantity = (int) ($cart[$product->id] ?? 0) + $quantity;
 
             if (! $product->is_active || $newQuantity > $product->stock || $newQuantity > 10) {
-                return back()->withErrors(['setup' => "Le stock disponible ne permet pas d’ajouter le setup « {$setup->name} » au panier."]);
+                return back()->withErrors(['setup' => str_replace('{name}', $setup->name, $copy['messages_setup_stock_unavailable'])]);
             }
             $cart[$product->id] = $newQuantity;
         }
@@ -50,7 +52,7 @@ class SetupController extends Controller
         $setupIds[] = $setup->id;
         $request->session()->put('cart_setup_ids', array_values(array_unique($setupIds)));
 
-        return redirect()->route('cart.index')->with('success', 'Setup ajouté au panier. La remise sera recalculée lors de la commande.');
+        return redirect()->route('cart.index')->with('success', $copy['messages_setup_add_success']);
     }
 
     private function present(Setup $setup): array

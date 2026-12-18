@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\SiteContent;
 use App\Services\CartContents;
 use App\Services\SetupDiscount;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +26,7 @@ class CartController extends Controller
 
     public function add(Request $request): RedirectResponse
     {
+        $copy = SiteContent::get('copy', SiteContent::defaults()['copy']);
         $data = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'quantity' => ['required', 'integer', 'min:1', 'max:10'],
@@ -38,16 +40,16 @@ class CartController extends Controller
         $newQuantity = ($cart[$product->id] ?? 0) + $data['quantity'];
 
         if ($newQuantity > $product->stock) {
-            return back()->withErrors(['quantity' => 'La quantité choisie dépasse le stock disponible.']);
+            return back()->withErrors(['quantity' => $copy['messages_cart_quantity_stock']]);
         }
 
         if ($request->boolean('assembly') && ! $product->assembly_available) {
-            return back()->withErrors(['assembly' => 'Le montage à domicile n’est pas proposé pour ce produit.']);
+            return back()->withErrors(['assembly' => $copy['messages_cart_assembly_unavailable']]);
         }
 
         foreach (['color', 'size'] as $option) {
             if ($request->filled($option) && ! in_array($request->input($option), $product->options[$option === 'color' ? 'colors' : 'sizes'] ?? [], true)) {
-                return back()->withErrors([$option => 'Cette option n’est pas disponible pour ce produit.']);
+                return back()->withErrors([$option => $copy['messages_cart_option_unavailable']]);
             }
         }
 
@@ -65,16 +67,17 @@ class CartController extends Controller
             $request->session()->put('cart_options', $productChoices);
         }
 
-        return redirect()->route('cart.index')->with('success', 'Article ajouté au panier.');
+        return redirect()->route('cart.index')->with('success', $copy['messages_cart_add_success']);
     }
 
     public function update(Request $request, Product $product): RedirectResponse
     {
+        $copy = SiteContent::get('copy', SiteContent::defaults()['copy']);
         $data = $request->validate(['quantity' => ['required', 'integer', 'min:1', 'max:10']]);
         abort_unless($product->is_active, 404);
 
         if ($data['quantity'] > $product->stock) {
-            return back()->withErrors(['quantity' => 'La quantité choisie dépasse le stock disponible.']);
+            return back()->withErrors(['quantity' => $copy['messages_cart_quantity_stock']]);
         }
 
         $cart = $request->session()->get('cart', []);

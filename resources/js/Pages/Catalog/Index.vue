@@ -1,7 +1,7 @@
 <script setup>
 import { onBeforeUnmount, ref, watch } from 'vue';
 import axios from 'axios';
-import { useForm } from '@inertiajs/vue3';
+import { useForm, usePage } from '@inertiajs/vue3';
 import StoreFooter from '../../Components/StoreFooter.vue';
 import StoreHeader from '../../Components/StoreHeader.vue';
 import StoreFlash from '../../Components/StoreFlash.vue';
@@ -13,6 +13,7 @@ const props = defineProps({
     filters: { type: Object, required: true },
 });
 
+const copy = usePage().props.siteSettings.copy;
 const form = useForm({ ...props.filters });
 const suggestions = ref([]);
 const suggestionsOpen = ref(false);
@@ -58,26 +59,26 @@ onBeforeUnmount(() => window.clearTimeout(suggestionTimer));
         <StoreHeader />
         <StoreFlash />
         <main class="store-page">
-            <div class="breadcrumb"><a href="/">Accueil</a><span>/</span><span>Boutique</span></div>
+            <div class="breadcrumb"><a href="/">{{ copy.navigation_home }}</a><span>/</span><span>{{ copy.catalogue_breadcrumb }}</span></div>
             <header class="catalog-heading">
-                <div><p class="eyebrow"><span></span>LE CATALOGUE YACHZ</p><h1>Un espace<br><em>à ton image.</em></h1></div>
-                <p>Parcours les bureaux, chaises et accessoires. Filtre les produits selon tes envies.</p>
+                <div><p class="eyebrow"><span></span>{{ copy.catalogue_eyebrow }}</p><h1>{{ copy.catalogue_title }}</h1></div>
+                <p>{{ copy.catalogue_description }}</p>
             </header>
 
             <form class="catalog-filters" @submit.prevent="applyFilters">
-                <div class="catalog-search-wrap"><label class="search-field"><span class="sr-only">Rechercher un produit</span><input v-model="form.q" type="search" placeholder="Rechercher un produit" autocomplete="off" role="combobox" aria-autocomplete="list" :aria-expanded="suggestionsOpen" aria-controls="catalog-suggestions" @focus="suggestionsOpen = suggestions.length > 0" @blur="closeSuggestions" @keydown.esc="suggestionsOpen = false"><button type="submit" aria-label="Lancer la recherche">↗</button></label><ul v-if="suggestionsOpen && suggestions.length" id="catalog-suggestions" class="catalog-suggestions" role="listbox"><li v-for="item in suggestions" :key="item.slug"><a role="option" :href="`/produits/${item.slug}`"><img :src="item.image" alt=""><span><b>{{ item.name }}</b><small>{{ item.category }}</small></span><strong>{{ money(item.price) }} FCFA</strong></a></li></ul></div>
-                <label><span class="sr-only">Catégorie</span><select v-model="form.category" @change="applyFilters"><option value="">Toutes les catégories</option><option v-for="category in categories" :key="category.slug" :value="category.slug">{{ category.name }}</option></select></label>
-                <label><span class="sr-only">Usage</span><select v-model="form.usage" @change="applyFilters"><option value="">Tous les usages</option><option v-for="usage in facets.usages" :key="usage" :value="usage">{{ usage }}</option></select></label>
-                <label><span class="sr-only">Couleur</span><select v-model="form.color" @change="applyFilters"><option value="">Toutes les couleurs</option><option v-for="color in facets.colors" :key="color" :value="color">{{ color }}</option></select></label>
-                <label><span class="sr-only">Taille</span><select v-model="form.size" @change="applyFilters"><option value="">Toutes les tailles</option><option v-for="size in facets.sizes" :key="size" :value="size">{{ size }}</option></select></label>
-                <label><span class="sr-only">Disponibilité</span><select v-model="form.available" @change="applyFilters"><option value="">Toutes les disponibilités</option><option value="1">En stock</option><option value="0">Épuisés</option></select></label>
-                <label class="price-filter"><span class="sr-only">Prix minimum en XOF</span><input v-model="form.min_price" type="number" min="0" placeholder="Prix min."></label>
-                <label class="price-filter"><span class="sr-only">Prix maximum en XOF</span><input v-model="form.max_price" type="number" min="0" placeholder="Prix max."></label>
-                <label><span class="sr-only">Trier les produits</span><select v-model="form.sort" @change="applyFilters"><option value="recommended">Recommandés</option><option value="price-asc">Prix croissant</option><option value="price-desc">Prix décroissant</option><option value="name">Nom</option></select></label>
-                <button class="catalog-apply-filters" type="submit">Appliquer les filtres</button>
+                <div class="catalog-search-wrap"><label class="search-field"><span class="sr-only">{{ copy.catalogue_search_label }}</span><input v-model="form.q" type="search" :placeholder="copy.catalogue_search_label" autocomplete="off" role="combobox" aria-autocomplete="list" :aria-expanded="suggestionsOpen" aria-controls="catalog-suggestions" @focus="suggestionsOpen = suggestions.length > 0" @blur="closeSuggestions" @keydown.esc="suggestionsOpen = false"><button type="submit" :aria-label="copy.catalogue_search_label">↗</button></label><ul v-if="suggestionsOpen && suggestions.length" id="catalog-suggestions" class="catalog-suggestions" role="listbox"><li v-for="item in suggestions" :key="item.slug"><a role="option" :href="`/produits/${item.slug}`"><img :src="item.image" alt=""><span><b>{{ item.name }}</b><small>{{ item.category }}</small></span><strong>{{ money(item.price) }} FCFA</strong></a></li></ul></div>
+                <label><span class="sr-only">{{ copy.catalogue_category_label }}</span><select v-model="form.category" @change="applyFilters"><option value="">{{ copy.catalogue_all_categories }}</option><option v-for="category in categories" :key="category.slug" :value="category.slug">{{ category.name }}</option></select></label>
+                <label><span class="sr-only">{{ copy.catalogue_usage_label }}</span><select v-model="form.usage" @change="applyFilters"><option value="">{{ copy.catalogue_all_usages }}</option><option v-for="usage in facets.usages" :key="usage" :value="usage">{{ usage }}</option></select></label>
+                <label><span class="sr-only">{{ copy.catalogue_color_label }}</span><select v-model="form.color" @change="applyFilters"><option value="">{{ copy.catalogue_all_colors }}</option><option v-for="color in facets.colors" :key="color" :value="color">{{ color }}</option></select></label>
+                <label><span class="sr-only">{{ copy.catalogue_size_label }}</span><select v-model="form.size" @change="applyFilters"><option value="">{{ copy.catalogue_all_sizes }}</option><option v-for="size in facets.sizes" :key="size" :value="size">{{ size }}</option></select></label>
+                <label><span class="sr-only">{{ copy.catalogue_availability_label }}</span><select v-model="form.available" @change="applyFilters"><option value="">{{ copy.catalogue_all_availability }}</option><option value="1">{{ copy.catalogue_in_stock }}</option><option value="0">{{ copy.catalogue_out_of_stock }}</option></select></label>
+                <label class="price-filter"><span class="sr-only">{{ copy.catalogue_min_price }}</span><input v-model="form.min_price" type="number" min="0" :placeholder="copy.catalogue_min_price"></label>
+                <label class="price-filter"><span class="sr-only">{{ copy.catalogue_max_price }}</span><input v-model="form.max_price" type="number" min="0" :placeholder="copy.catalogue_max_price"></label>
+                <label><span class="sr-only">{{ copy.catalogue_sort_label }}</span><select v-model="form.sort" @change="applyFilters"><option value="recommended">{{ copy.catalogue_sort_recommended }}</option><option value="price-asc">{{ copy.catalogue_sort_price_asc }}</option><option value="price-desc">{{ copy.catalogue_sort_price_desc }}</option><option value="name">{{ copy.catalogue_sort_name }}</option></select></label>
+                <button class="catalog-apply-filters" type="submit">{{ copy.catalogue_apply_filters }}</button>
             </form>
 
-            <div class="catalog-result-line"><span>{{ products.length }} article{{ products.length > 1 ? 's' : '' }}</span><span>Prix affichés en XOF</span></div>
+            <div class="catalog-result-line"><span>{{ products.length }} {{ products.length > 1 ? copy.catalogue_result_plural : copy.catalogue_result_singular }}</span><span>{{ copy.catalogue_price_currency }}</span></div>
 
             <div v-if="products.length" class="catalog-grid">
                 <a v-for="product in products" :key="product.id" class="catalog-card" :href="`/produits/${product.slug}`">
@@ -86,7 +87,7 @@ onBeforeUnmount(() => window.clearTimeout(suggestionTimer));
                 </a>
             </div>
 
-            <div v-else class="catalog-empty"><p class="eyebrow"><span></span>RIEN À AFFICHER</p><h2>Aucun résultat<br><em>pour le moment.</em></h2><p>Essaie une autre recherche ou affiche toutes les catégories.</p><button class="button button-dark" type="button" @click="form.q = ''; form.category = ''; form.sort = 'recommended'; applyFilters()">Voir tout le catalogue <span>→</span></button></div>
+            <div v-else class="catalog-empty"><p class="eyebrow"><span></span>{{ copy.catalogue_empty_eyebrow }}</p><h2>{{ copy.catalogue_empty_title }}</h2><p>{{ copy.catalogue_empty_description }}</p><button class="button button-dark" type="button" @click="form.q = ''; form.category = ''; form.sort = 'recommended'; applyFilters()">{{ copy.catalogue_show_all }} <span>→</span></button></div>
         </main>
         <StoreFooter />
     </div>
