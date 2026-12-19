@@ -8,6 +8,11 @@ const props = defineProps({
     copyGroups: { type: Array, required: true },
 });
 
+const copyGroups = props.copyGroups.map((group) => ({
+    ...group,
+    fields: group.fields.filter((field) => field.key !== 'accueil_project_link'),
+}));
+
 const form = useForm({
     announcement: props.settings.announcement,
     announcement_cta: props.settings.announcement_cta,
@@ -84,6 +89,9 @@ onBeforeUnmount(() => Object.values(previews).forEach((preview) => {
                     <h2>Diapositives d’accueil</h2>
                     <p>Modifie les textes et téléverse une image pour remplacer la photo actuelle.</p>
                 </div>
+            </div>
+            <div class="account-form-grid">
+                <label class="form-field form-field-wide">Texte du deuxième bouton (commun aux diapositives)<input v-model="form.copy.accueil_project_link" maxlength="80"><small v-if="form.errors['copy.accueil_project_link']">{{ form.errors['copy.accueil_project_link'] }}</small></label>
             </div>
             <article v-for="(slide, index) in form.slides" :key="index" class="content-slide-card">
                 <h3>Diapositive 0{{ index + 1 }}</h3>
