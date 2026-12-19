@@ -7,6 +7,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerFeedbackController;
 use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\SetupController;
+use App\Http\Controllers\SitePageController;
 use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\AccountController as AdminAccountController;
@@ -87,3 +88,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/contenus', [SiteContentController::class, 'index'])->name('content.index');
     Route::put('/contenus', [SiteContentController::class, 'update'])->name('content.update');
 });
+
+Route::get('/{slug}', SitePageController::class)
+    ->whereIn('slug', ['mentions-legales', 'conditions-generales-de-vente', 'politique-de-confidentialite', 'a-propos'])
+    ->name('site.pages.show');

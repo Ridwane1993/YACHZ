@@ -114,8 +114,8 @@ onBeforeUnmount(() => Object.values(previews).forEach((preview) => {
                             </label>
                             <label v-else class="form-field" :class="{ 'form-field-wide': field.type === 'textarea' }">
                                 {{ field.label }}
-                                <textarea v-if="field.type === 'textarea'" v-model="form.copy[field.key]" rows="3" maxlength="2000"></textarea>
-                                <input v-else v-model="form.copy[field.key]" maxlength="2000">
+                                <textarea v-if="field.type === 'textarea'" v-model="form.copy[field.key]" rows="3" :maxlength="field.maxLength"></textarea>
+                                <input v-else v-model="form.copy[field.key]" :maxlength="field.maxLength">
                                 <small v-if="form.errors[`copy.${field.key}`]">{{ form.errors[`copy.${field.key}`] }}</small>
                             </label>
                         </template>

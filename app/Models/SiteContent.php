@@ -36,6 +36,7 @@ class SiteContent extends Model
     {
         $titles = [
             'navigation' => 'Navigation et pied de page',
+            'legal' => 'Pages légales et informations',
             'accueil' => 'Page d’accueil',
             'services' => 'Services sur mesure',
             'catalogue' => 'Catalogue',
@@ -58,6 +59,7 @@ class SiteContent extends Model
                 'key' => $key,
                 'label' => self::copyFieldLabel($label),
                 'type' => preg_match('/_image(?:_\d+)?$/', $key) ? 'image' : (mb_strlen($value) > 90 ? 'textarea' : 'text'),
+                'maxLength' => str_ends_with($key, '_body') ? 20000 : 2000,
             ];
         }
 
@@ -120,11 +122,14 @@ class SiteContent extends Model
             'available' => 'disponible',
             'back' => 'retour',
             'brand' => 'marque',
+            'about' => 'à propos',
+            'body' => 'contenu',
             'breadcrumb' => 'fil d’Ariane',
             'button' => 'bouton',
             'caption' => 'légende',
             'cash' => 'espèces',
             'city' => 'ville',
+            'cgv' => 'CGV',
             'collection' => 'collection',
             'community' => 'communauté',
             'contact' => 'coordonnées',
@@ -148,6 +153,7 @@ class SiteContent extends Model
             'in' => 'en',
             'inspiration' => 'inspiration',
             'label' => 'libellé',
+            'mentions' => 'mentions légales',
             'landmark' => 'repère',
             'link' => 'lien',
             'main' => 'principale',
@@ -162,6 +168,7 @@ class SiteContent extends Model
             'out' => 'hors',
             'payment' => 'paiement',
             'phone' => 'téléphone',
+            'privacy' => 'confidentialité',
             'photo' => 'photo',
             'price' => 'prix',
             'privacy' => 'confidentialité',
@@ -230,6 +237,86 @@ class SiteContent extends Model
             'navigation_track_order' => 'Suivre une commande',
             'navigation_feedback' => 'Avis et service après-vente',
             'navigation_admin' => 'Administration',
+            'navigation_footer_mentions' => 'Mentions légales',
+            'navigation_footer_terms' => 'Conditions générales de vente',
+            'navigation_footer_privacy' => 'Politique de confidentialité',
+            'navigation_footer_about' => 'À propos',
+            'legal_mentions_title' => 'Mentions légales',
+            'legal_mentions_body' => <<<'TEXT'
+ÉDITEUR DU SITE
+Le présent site est édité par YACHZ.
+Raison sociale : [à compléter]
+Forme juridique, numéro RCCM et IFU : [à compléter]
+Adresse du siège : [à compléter]
+Responsable de publication : [à compléter]
+Téléphone : [à compléter]
+E-mail : infos@yachz.com
+
+HÉBERGEMENT
+Nom, adresse postale, téléphone et coordonnées de l’hébergeur : [à compléter].
+
+PROPRIÉTÉ INTELLECTUELLE
+Les textes, visuels, logos et autres éléments du site sont protégés par les règles applicables de propriété intellectuelle. Toute reproduction ou utilisation non autorisée est interdite, sauf accord préalable ou exception légale.
+
+CONTACT
+Pour toute question concernant le site, contacte YACHZ à infos@yachz.com ou aux coordonnées indiquées ci-dessus.
+
+Modèle à compléter avec les informations officielles de l’entreprise et de l’hébergeur avant publication définitive.
+TEXT,
+            'legal_cgv_title' => 'Conditions générales de vente',
+            'legal_cgv_body' => <<<'TEXT'
+1. OBJET
+Les présentes conditions encadrent les commandes de produits proposées sur le site YACHZ. La passation d’une commande vaut acceptation des conditions applicables au moment de l’achat.
+
+2. PRODUITS ET PRIX
+Les caractéristiques essentielles des produits sont indiquées sur leurs fiches. Les prix sont affichés en francs CFA (XOF). Les frais et possibilités de livraison hors des zones annoncées sont confirmés par YACHZ avant validation de la commande.
+
+3. COMMANDE
+Après réception d’une commande, l’équipe YACHZ peut contacter le client afin de vérifier les coordonnées, la disponibilité des articles et les modalités de livraison. La commande est préparée après confirmation par l’équipe.
+
+4. LIVRAISON
+La livraison est annoncée comme gratuite à Cotonou, Abomey-Calavi et Porto-Novo. Pour une autre localité, la possibilité de livraison, le délai indicatif et les frais sont communiqués au client avant confirmation. Le client doit fournir une adresse et un numéro de téléphone permettant la livraison.
+
+5. PAIEMENT
+Le paiement s’effectue à la livraison, en espèces ou par Mobile Money selon le mode convenu avec l’équipe YACHZ. Le montant final est confirmé avant l’expédition.
+
+6. RÉCEPTION, GARANTIE ET RÉCLAMATIONS
+Le client est invité à vérifier le produit à sa réception et à signaler rapidement tout problème à YACHZ. Les garanties applicables sont précisées sur la fiche du produit et demeurent soumises aux dispositions légales applicables. Pour une réclamation, contacte infos@yachz.com ou le service client YACHZ.
+
+7. ANNULATION ET DROITS LÉGAUX
+Pour demander une modification ou une annulation, contacte YACHZ dès que possible en indiquant la référence de commande. Les droits impératifs du consommateur prévus par la législation applicable restent réservés.
+
+Ces conditions constituent un modèle à faire vérifier et compléter, notamment pour l’identité juridique du vendeur et les règles locales applicables.
+TEXT,
+            'legal_privacy_title' => 'Politique de confidentialité',
+            'legal_privacy_body' => <<<'TEXT'
+DONNÉES COLLECTÉES
+Lors d’une commande ou d’une demande, YACHZ peut recueillir le nom, le numéro de téléphone, l’adresse e-mail, l’adresse de livraison, les informations sur les articles commandés et les échanges avec le service client.
+
+UTILISATION
+Ces informations servent à traiter et confirmer les commandes, organiser la livraison, répondre aux demandes et assurer le suivi après-vente. Elles ne sont pas vendues. Elles peuvent être communiquées aux personnes chargées du traitement ou de la livraison, dans la mesure nécessaire à leur mission.
+
+CONSERVATION ET SÉCURITÉ
+Les données sont conservées pendant la durée nécessaire à ces finalités et aux obligations légales applicables. YACHZ met en œuvre des mesures raisonnables pour en limiter l’accès et protéger leur confidentialité.
+
+COOKIES
+Le site peut utiliser les cookies nécessaires à son fonctionnement, notamment pour la session et le panier. Si des outils de mesure d’audience ou de publicité sont ajoutés, leurs usages et les choix de consentement correspondants devront être précisés ici.
+
+VOS DEMANDES
+Pour toute demande d’accès, de rectification ou concernant l’utilisation de tes données, écris à infos@yachz.com. Les demandes sont traitées conformément aux règles applicables en matière de protection des données.
+
+Cette politique est un modèle à vérifier et compléter selon les traitements réellement effectués par YACHZ et la législation applicable.
+TEXT,
+            'legal_about_title' => 'À propos de YACHZ',
+            'legal_about_body' => <<<'TEXT'
+YACHZ accompagne celles et ceux qui souhaitent créer un espace de travail, de jeu ou de création qui leur ressemble.
+
+La boutique propose du mobilier et des équipements sélectionnés pour différents usages : télétravail, études, création, trading ou gaming. L’équipe propose également des conseils et des projets d’aménagement sur mesure, pour les particuliers comme pour les espaces professionnels.
+
+Notre démarche est simple : comprendre ton besoin, t’aider à choisir une solution adaptée et t’accompagner jusqu’à la livraison. Pour toute question ou pour parler d’un projet, contacte l’équipe YACHZ depuis la page Services ou à infos@yachz.com.
+
+YACHZ est basée au Bénin et présente ses prix en francs CFA (XOF).
+TEXT,
             'accueil_hero_label' => 'Découvrir YACHZ',
             'accueil_hero_caption' => 'MOBILIER · CRÉATION · PRODUCTIVITÉ',
             'accueil_slider_previous' => 'Diapositive précédente',

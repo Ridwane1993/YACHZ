@@ -56,7 +56,8 @@ class SiteContentController extends Controller
         $copyRules = [];
 
         foreach (array_keys($defaultCopy) as $index => $key) {
-            $copyRules["copy_values.{$index}"] = ['required', 'string', 'max:2000'];
+            $maxLength = str_ends_with($key, '_body') ? 20000 : 2000;
+            $copyRules["copy_values.{$index}"] = ['required', 'string', "max:{$maxLength}"];
             if (str_ends_with($key, '_url') || str_ends_with($key, '_href')) {
                 $copyRules["copy_values.{$index}"][] = 'regex:/^(\/|https?:\/\/)/';
             }

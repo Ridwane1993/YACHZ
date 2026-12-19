@@ -26,6 +26,9 @@ class SiteContentManagementTest extends TestCase
         $defaults = SiteContent::defaults();
         $defaults['copy']['accueil_collection_title'] = 'Un titre modifié';
         $defaults['copy']['services_offer_1_title'] = 'Aménagement personnalisé';
+        $defaults['copy']['legal_mentions_title'] = 'Mentions légales actualisées';
+        $editableLegalBody = str_repeat('Contenu juridique modifiable. ', 99).'Contenu juridique modifiable.';
+        $defaults['copy']['legal_mentions_body'] = $editableLegalBody;
 
         $response = $this->actingAs($admin)->put('/admin/contenus', [
             'announcement' => $defaults['announcement'],
@@ -51,6 +54,8 @@ class SiteContentManagementTest extends TestCase
 
         $copy = json_decode(SiteContent::query()->where('key', 'copy')->value('value'), true);
         $this->assertSame('Un titre modifié', $copy['accueil_collection_title']);
+        $this->assertSame('Mentions légales actualisées', $copy['legal_mentions_title']);
+        $this->assertSame($editableLegalBody, $copy['legal_mentions_body']);
         $this->assertStringStartsWith('/storage/site-content/', $copy['accueil_setup_image']);
         Storage::disk('public')->assertExists(substr($copy['accueil_setup_image'], strlen('/storage/')));
 
@@ -62,6 +67,10 @@ class SiteContentManagementTest extends TestCase
             ->component('Services/Index')
             ->where('services.0', 'Aménagement personnalisé')
             ->where('offers.0.title', 'Aménagement personnalisé'));
+        $this->get('/mentions-legales')->assertInertia(fn (Assert $page) => $page
+            ->component('Site/Information')
+            ->where('title', 'Mentions légales actualisées')
+            ->where('body', $editableLegalBody));
     }
 
     public function test_invalid_site_image_is_rejected_without_changing_content(): void
