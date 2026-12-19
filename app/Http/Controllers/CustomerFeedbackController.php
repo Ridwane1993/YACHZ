@@ -20,16 +20,32 @@ class CustomerFeedbackController extends Controller
 {
     public function index(Request $request): Response
     {
-        $data = $request->validate(['product_id' => ['nullable', 'integer', 'exists:products,id']]);
+        $data = $request->validate([
+            'product_id' => ['nullable', 'integer', 'exists:products,id'],
+            'token' => ['nullable', 'uuid'],
+        ]);
         $products = Product::query()->where('is_active', true);
 
         if (isset($data['product_id'])) {
             $products->orWhere('id', $data['product_id']);
         }
 
+        $prefilledOrder = null;
+        if (isset($data['product_id'], $data['token'])) {
+            $prefilledOrder = Order::query()
+                ->where('public_token', $data['token'])
+                ->where('status', 'delivered')
+                ->whereHas('items', fn ($query) => $query->where('product_id', $data['product_id']))
+                ->first(['id', 'order_number', 'phone']);
+        }
+
         return Inertia::render('Feedback/Index', [
             'products' => $products->orderBy('name')->get(['id', 'name']),
             'selectedProductId' => isset($data['product_id']) ? (int) $data['product_id'] : null,
+            'prefilledOrder' => $prefilledOrder ? [
+                'order_number' => $prefilledOrder->order_number,
+                'phone' => $prefilledOrder->phone,
+            ] : null,
         ]);
     }
 

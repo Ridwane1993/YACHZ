@@ -4,9 +4,21 @@ import StoreFooter from '../../Components/StoreFooter.vue';
 import StoreHeader from '../../Components/StoreHeader.vue';
 import StoreFlash from '../../Components/StoreFlash.vue';
 
-const props = defineProps({ products: { type: Array, required: true }, selectedProductId: { type: Number, default: null } });
+const props = defineProps({
+    products: { type: Array, required: true },
+    selectedProductId: { type: Number, default: null },
+    prefilledOrder: { type: Object, default: null },
+});
 const copy = usePage().props.siteSettings.copy;
-const form = useForm({ type: props.selectedProductId ? 'review' : 'support', order_number: '', phone: '', product_id: props.selectedProductId ?? '', rating: 5, message: '', media: [] });
+const form = useForm({
+    type: props.selectedProductId ? 'review' : 'support',
+    order_number: props.prefilledOrder?.order_number ?? '',
+    phone: props.prefilledOrder?.phone ?? '',
+    product_id: props.selectedProductId ?? '',
+    rating: 5,
+    message: '',
+    media: [],
+});
 function submit() { form.post('/avis-support', { forceFormData: true }); }
 </script>
 

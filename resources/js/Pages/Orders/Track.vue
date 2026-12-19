@@ -8,6 +8,14 @@ const copy = usePage().props.siteSettings.copy;
 const form = useForm({ ...props.filters });
 const statusLabels = { awaiting_payment: copy.suivi_status_awaiting_payment, awaiting_confirmation: copy.suivi_status_awaiting_confirmation, paid: copy.suivi_status_paid, preparing: copy.suivi_status_preparing, out_for_delivery: copy.suivi_status_out_for_delivery, delivered: copy.suivi_status_delivered, cancelled: copy.suivi_status_cancelled };
 const money = (amount) => new Intl.NumberFormat('fr-FR').format(amount);
+function reviewLink(item) {
+    const query = new URLSearchParams({
+        product_id: String(item.product_id),
+        token: props.filters.token,
+    });
+
+    return `/avis-support?${query.toString()}`;
+}
 function submit() { form.get('/suivi', { preserveState: true, preserveScroll: true }); }
 </script>
 
@@ -34,7 +42,7 @@ function submit() { form.get('/suivi', { preserveState: true, preserveScroll: tr
                 <div v-if="order.status === 'delivered' && order.review_items?.length" class="tracking-review">
                     <p>Votre commande a été livrée. Partagez votre avis sur les produits reçus :</p>
                     <div class="tracking-review-actions">
-                        <a v-for="item in order.review_items" :key="item.product_id" class="button button-dark" :href="`/avis-support?product_id=${item.product_id}`">
+                        <a v-for="item in order.review_items" :key="item.product_id" class="button button-dark" :href="reviewLink(item)">
                             Donner mon avis sur {{ item.name }} <AppArrowIcon />
                         </a>
                     </div>

@@ -28,15 +28,36 @@ class OrderTrackingReviewLinkTest extends TestCase
         $this->get(route('orders.track.token', ['token' => $order->public_token]))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Orders/Track')
+                ->where('filters.token', $order->public_token)
                 ->where('order.review_items.0.product_id', $product->id)
                 ->where('order.review_items.0.name', $product->name));
 
-        $this->get(route('feedback.index', ['product_id' => $product->id]))
+        $reviewUrl = route('feedback.index', ['product_id' => $product->id, 'token' => $order->public_token]);
+        $this->assertStringNotContainsString($order->order_number, $reviewUrl);
+        $this->assertStringNotContainsString($order->phone, $reviewUrl);
+
+        $this->get($reviewUrl)
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Feedback/Index')
                 ->where('selectedProductId', $product->id)
-                ->where('products.0.id', $product->id));
+                ->where('products.0.id', $product->id)
+                ->where('prefilledOrder.order_number', $order->order_number)
+                ->where('prefilledOrder.phone', $order->phone));
+
+        $unrelatedProduct = Product::query()->create([
+            'category_id' => $product->category_id,
+            'name' => 'Chaise test',
+            'slug' => 'chaise-test',
+            'price' => 5000,
+            'image_path' => '/images/chaise.webp',
+        ]);
+
+        $this->get(route('feedback.index', ['product_id' => $unrelatedProduct->id, 'token' => $order->public_token]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Feedback/Index')
+                ->where('selectedProductId', $unrelatedProduct->id)
+                ->where('prefilledOrder', null));
 
         CustomerFeedback::query()->create([
             'order_id' => $order->id,
