@@ -29,6 +29,8 @@ class SiteContentManagementTest extends TestCase
         $defaults['copy']['legal_mentions_title'] = 'Mentions légales actualisées';
         $editableLegalBody = str_repeat('Contenu juridique modifiable. ', 99).'Contenu juridique modifiable.';
         $defaults['copy']['legal_mentions_body'] = $editableLegalBody;
+        $defaults['slides'][0]['project_cta'] = 'Parlons de ton setup';
+        $defaults['slides'][1]['project_cta'] = 'Présente ton projet';
 
         $response = $this->actingAs($admin)->put('/admin/contenus', [
             'announcement' => $defaults['announcement'],
@@ -62,7 +64,9 @@ class SiteContentManagementTest extends TestCase
         SiteContent::forgetCache();
         $this->get('/')->assertInertia(fn (Assert $page) => $page
             ->component('Home')
-            ->where('siteSettings.copy.accueil_collection_title', 'Un titre modifié'));
+            ->where('siteSettings.copy.accueil_collection_title', 'Un titre modifié')
+            ->where('slides.0.project_cta', 'Parlons de ton setup')
+            ->where('slides.1.project_cta', 'Présente ton projet'));
         $this->get('/services')->assertInertia(fn (Assert $page) => $page
             ->component('Services/Index')
             ->where('services.0', 'Aménagement personnalisé')
@@ -104,5 +108,33 @@ class SiteContentManagementTest extends TestCase
 
         $response->assertSessionHasErrors('uploads.accueil_setup_image');
         $this->assertDatabaseMissing('site_contents', ['key' => 'copy']);
+    }
+
+    public function test_legacy_project_button_text_is_used_when_slides_have_no_individual_label(): void
+    {
+        $defaults = SiteContent::defaults();
+        $defaults['copy']['accueil_project_link'] = 'Parlons de ton projet';
+        $legacySlides = $defaults['slides'];
+
+        foreach ($legacySlides as &$slide) {
+            unset($slide['project_cta']);
+        }
+        unset($slide);
+
+        SiteContent::query()->create([
+            'key' => 'copy',
+            'value' => json_encode($defaults['copy'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+        SiteContent::query()->create([
+            'key' => 'slides',
+            'value' => json_encode($legacySlides, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+        SiteContent::forgetCache();
+
+        $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->component('Home')
+            ->where('slides.0.project_cta', 'Parlons de ton projet')
+            ->where('slides.1.project_cta', 'Parlons de ton projet')
+            ->where('slides.2.project_cta', 'Parlons de ton projet'));
     }
 }

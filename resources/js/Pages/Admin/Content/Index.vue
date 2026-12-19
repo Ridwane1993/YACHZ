@@ -90,9 +90,6 @@ onBeforeUnmount(() => Object.values(previews).forEach((preview) => {
                     <p>Modifie les textes et téléverse une image pour remplacer la photo actuelle.</p>
                 </div>
             </div>
-            <div class="account-form-grid">
-                <label class="form-field form-field-wide">Texte du deuxième bouton (commun aux diapositives)<input v-model="form.copy.accueil_project_link" maxlength="80"><small v-if="form.errors['copy.accueil_project_link']">{{ form.errors['copy.accueil_project_link'] }}</small></label>
-            </div>
             <article v-for="(slide, index) in form.slides" :key="index" class="content-slide-card">
                 <h3>Diapositive 0{{ index + 1 }}</h3>
                 <div class="account-form-grid">
@@ -101,6 +98,7 @@ onBeforeUnmount(() => Object.values(previews).forEach((preview) => {
                     <label class="form-field form-field-wide">Description<textarea v-model="slide.description" rows="2" maxlength="400"></textarea><small v-if="form.errors[`slides.${index}.description`]">{{ form.errors[`slides.${index}.description`] }}</small></label>
                     <label class="form-field">Texte alternatif<input v-model="slide.alt" maxlength="180"></label>
                     <label class="form-field">Texte du bouton<input v-model="slide.cta" maxlength="80"></label>
+                    <label class="form-field">Texte du deuxième bouton<input v-model="slide.project_cta" maxlength="80"><small v-if="form.errors[`slides.${index}.project_cta`]">{{ form.errors[`slides.${index}.project_cta`] }}</small></label>
                     <label class="form-field form-field-wide">Destination du bouton<input v-model="slide.href" maxlength="255"><small v-if="form.errors[`slides.${index}.href`]">{{ form.errors[`slides.${index}.href`] }}</small></label>
                     <label class="form-field form-field-wide">Remplacer la photo<input type="file" accept="image/jpeg,image/png,image/webp" @input="chooseSlideImage(index, $event)"><small>JPEG, PNG ou WebP, 5 Mo maximum.</small><small v-if="form.errors[`slide_uploads.${index}`]">{{ form.errors[`slide_uploads.${index}`] }}</small></label>
                     <img class="admin-image-preview content-image-preview" :src="slidePreview(index)" :alt="slide.alt">

@@ -76,7 +76,7 @@ function closeTeamVideo() {
                     <p class="hero-description">{{ active.description }}</p>
                     <div class="hero-actions">
                         <a class="button button-white" :href="active.href">{{ active.cta }} <AppArrowIcon direction="up-right" /></a>
-                        <a class="text-link text-link-light" href="#services">{{ copy.accueil_project_link }} <AppArrowIcon /></a>
+                        <a class="text-link text-link-light" href="#services">{{ active.project_cta }} <AppArrowIcon /></a>
                     </div>
                 </div>
 

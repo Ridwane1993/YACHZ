@@ -25,9 +25,9 @@ class SiteContent extends Model
             'whatsapp_number' => '',
             'copy' => self::defaultCopy(),
             'slides' => [
-                ['eyebrow' => 'YACHZ · LE TRAVAIL, AUTREMENT', 'title' => 'Ton setup de rêve commence ici.', 'description' => 'Du mobilier pensé pour travailler, créer et jouer dans un espace qui te ressemble.', 'image' => '/images/products/photo_2026-12-14_19-27-17.webp', 'alt' => 'Setup gaming avec bureau et chaise', 'cta' => 'Explorer les bureaux', 'href' => '/boutique?category=bureaux'],
-                ['eyebrow' => 'UN ESPACE À TON IMAGE', 'title' => 'Plus de place pour tes idées.', 'description' => 'Découvre des bureaux et équipements pour la productivité, la création et le quotidien.', 'image' => '/images/products/photo_2026-12-14_19-28-05.webp', 'alt' => 'Espace de travail à domicile avec bureau', 'cta' => 'Voir les bureaux', 'href' => '/boutique?category=bureaux'],
-                ['eyebrow' => 'PROJETS SUR MESURE', 'title' => 'Un setup complet. Une vision claire.', 'description' => 'Du setup clé en main à l’aménagement de vos espaces de travail, parlons de votre projet.', 'image' => '/images/products/photo_2026-12-14_19-27-58.webp', 'alt' => 'Bureau aménagé dans un espace de travail', 'cta' => 'Découvrir les services', 'href' => '/services'],
+                ['eyebrow' => 'YACHZ · LE TRAVAIL, AUTREMENT', 'title' => 'Ton setup de rêve commence ici.', 'description' => 'Du mobilier pensé pour travailler, créer et jouer dans un espace qui te ressemble.', 'image' => '/images/products/photo_2026-12-14_19-27-17.webp', 'alt' => 'Setup gaming avec bureau et chaise', 'cta' => 'Explorer les bureaux', 'href' => '/boutique?category=bureaux', 'project_cta' => 'Tu as un projet ? Parlons-en'],
+                ['eyebrow' => 'UN ESPACE À TON IMAGE', 'title' => 'Plus de place pour tes idées.', 'description' => 'Découvre des bureaux et équipements pour la productivité, la création et le quotidien.', 'image' => '/images/products/photo_2026-12-14_19-28-05.webp', 'alt' => 'Espace de travail à domicile avec bureau', 'cta' => 'Voir les bureaux', 'href' => '/boutique?category=bureaux', 'project_cta' => 'Tu as un projet ? Parlons-en'],
+                ['eyebrow' => 'PROJETS SUR MESURE', 'title' => 'Un setup complet. Une vision claire.', 'description' => 'Du setup clé en main à l’aménagement de vos espaces de travail, parlons de votre projet.', 'image' => '/images/products/photo_2026-12-14_19-27-58.webp', 'alt' => 'Bureau aménagé dans un espace de travail', 'cta' => 'Découvrir les services', 'href' => '/services', 'project_cta' => 'Tu as un projet ? Parlons-en'],
             ],
         ];
     }
@@ -81,15 +81,23 @@ class SiteContent extends Model
         }
 
         $settings = self::defaults();
+        $storedSlides = [];
         if (Schema::hasTable('site_contents')) {
             foreach (static::query()->get(['key', 'value']) as $item) {
                 if ($item->key === 'slides') {
-                    $settings['slides'] = array_replace($settings['slides'], json_decode($item->value, true) ?: []);
+                    $storedSlides = json_decode($item->value, true) ?: [];
+                    $settings['slides'] = array_replace($settings['slides'], $storedSlides);
                 } elseif ($item->key === 'copy') {
                     $settings['copy'] = array_replace($settings['copy'], json_decode($item->value, true) ?: []);
                 } else {
                     $settings[$item->key] = $item->value;
                 }
+            }
+        }
+
+        foreach ($settings['slides'] as $index => $slide) {
+            if (! array_key_exists('project_cta', $storedSlides[$index] ?? [])) {
+                $settings['slides'][$index]['project_cta'] = $settings['copy']['accueil_project_link'] ?? $slide['project_cta'];
             }
         }
 

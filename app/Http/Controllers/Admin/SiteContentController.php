@@ -43,6 +43,7 @@ class SiteContentController extends Controller
             'slides.*.image' => ['required', 'string', 'max:2048'],
             'slides.*.alt' => ['required', 'string', 'max:180'],
             'slides.*.cta' => ['required', 'string', 'max:80'],
+            'slides.*.project_cta' => ['required', 'string', 'max:80'],
             'slides.*.href' => ['required', 'string', 'max:255', 'regex:/^(\/|https?:\/\/)/'],
             'uploads' => ['nullable', 'array'],
             'uploads.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
