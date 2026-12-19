@@ -32,3 +32,4 @@
 .tracking-review{margin-top:16px;padding:17px;background:#fff;border:1px solid #dededb}.tracking-review>p{margin:0 0 12px;color:#555;font-size:10px;line-height:1.6}.tracking-review-actions{display:flex;flex-wrap:wrap;gap:10px}.tracking-review-actions .button{height:auto;min-height:40px;max-width:100%;gap:12px;line-height:1.4;white-space:normal;text-align:left;overflow-wrap:anywhere}
 body{min-width:min(320px,100%)}
 @media(min-width:761px){.hero-content{top:45%;width:min(600px,70%)}.hero h1{font-size:clamp(54px,6vw,82px)}}
+@media(min-width:1200px){.hero h1{min-height:3em}}
