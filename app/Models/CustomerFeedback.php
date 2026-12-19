@@ -10,12 +10,12 @@ class CustomerFeedback extends Model
     protected $table = 'customer_feedback';
 
     protected $fillable = [
-        'order_id', 'product_id', 'type', 'customer_name', 'customer_email', 'phone', 'rating', 'message', 'status',
+        'order_id', 'product_id', 'type', 'customer_name', 'customer_email', 'phone', 'rating', 'message', 'media', 'status',
     ];
 
     protected function casts(): array
     {
-        return ['rating' => 'integer'];
+        return ['rating' => 'integer', 'media' => 'array'];
     }
 
     public function order(): BelongsTo

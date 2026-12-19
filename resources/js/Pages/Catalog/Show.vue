@@ -47,7 +47,7 @@ function addToCart() {
 
             <section class="product-reviews">
                 <div class="section-heading"><div><p class="eyebrow"><span></span>{{ copy.produit_reviews_eyebrow }}</p><h2>{{ copy.produit_reviews_title }}</h2></div><a class="text-link" :href="`/avis-support?product_id=${product.id}`">{{ copy.produit_write_review }} <AppArrowIcon /></a></div>
-                <div v-if="reviews.length" class="product-review-grid"><article v-for="(review, index) in reviews" :key="index"><p class="review-stars">{{ '★'.repeat(review.rating) }}</p><p>{{ review.message }}</p><small>{{ review.name }} · {{ review.date }}</small></article></div>
+                <div v-if="reviews.length" class="product-review-grid"><article v-for="(review, index) in reviews" :key="index"><p class="review-stars">{{ '★'.repeat(review.rating) }}</p><p>{{ review.message }}</p><div v-if="review.media?.length" class="product-review-media"><template v-for="(attachment, mediaIndex) in review.media" :key="mediaIndex"><a v-if="attachment.type === 'image'" :href="attachment.url" target="_blank" rel="noopener noreferrer"><img :src="attachment.url" :alt="`Photo de l’avis de ${review.name}`" loading="lazy"></a><video v-else controls playsinline preload="metadata"><source :src="attachment.url" :type="attachment.mime_type">La lecture de cette vidéo n’est pas prise en charge.</video></template></div><small>{{ review.name }} · {{ review.date }}</small></article></div>
                 <p v-else class="product-review-empty">{{ copy.produit_no_reviews }}</p>
             </section>
 

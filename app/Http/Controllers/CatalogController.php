@@ -7,6 +7,7 @@ use App\Models\CustomerFeedback;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -152,12 +153,24 @@ class CatalogController extends Controller
                 'assembly_price' => $product->assembly_price,
             ],
             'related' => $related,
-            'reviews' => CustomerFeedback::query()->where('product_id', $product->id)->where('type', 'review')->where('status', 'approved')->latest()->limit(20)->get(['customer_name', 'rating', 'message', 'created_at'])->map(fn ($review) => [
-                'name' => $review->customer_name,
-                'rating' => $review->rating,
-                'message' => $review->message,
-                'date' => $review->created_at?->format('d/m/Y'),
-            ]),
+            'reviews' => CustomerFeedback::query()
+                ->where('product_id', $product->id)
+                ->where('type', 'review')
+                ->where('status', 'approved')
+                ->latest()
+                ->limit(20)
+                ->get(['customer_name', 'rating', 'message', 'media', 'created_at'])
+                ->map(fn (CustomerFeedback $review) => [
+                    'name' => $review->customer_name,
+                    'rating' => $review->rating,
+                    'message' => $review->message,
+                    'date' => $review->created_at?->format('d/m/Y'),
+                    'media' => collect($review->media ?? [])->map(fn (array $attachment) => [
+                        'url' => Storage::disk('public')->url($attachment['path']),
+                        'type' => $attachment['type'],
+                        'mime_type' => $attachment['mime_type'],
+                    ])->values()->all(),
+                ]),
         ]);
     }
 

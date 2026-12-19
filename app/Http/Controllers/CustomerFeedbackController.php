@@ -6,12 +6,15 @@ use App\Models\CustomerFeedback;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\SiteContent;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 class CustomerFeedbackController extends Controller
 {
@@ -28,14 +31,19 @@ class CustomerFeedbackController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $copy = SiteContent::get('copy', SiteContent::defaults()['copy']);
-        $data = $request->validate([
+        $rules = [
             'type' => ['required', Rule::in(['review', 'support'])],
             'order_number' => ['required', 'string', 'max:40'],
             'phone' => ['required', 'string', 'max:30'],
             'product_id' => ['nullable', 'integer', 'exists:products,id'],
             'rating' => ['nullable', 'integer', 'min:1', 'max:5'],
             'message' => ['required', 'string', 'min:10', 'max:3000'],
-        ]);
+        ];
+        if ($request->input('type') === 'review') {
+            $rules['media'] = ['nullable', 'array', 'max:3'];
+            $rules['media.*'] = ['file', 'mimes:jpg,jpeg,png,webp,mp4,webm,mov', 'max:10240'];
+        }
+        $data = $request->validate($rules);
 
         $order = Order::query()
             ->where('order_number', strtoupper(trim($data['order_number'])))
@@ -62,6 +70,26 @@ class CustomerFeedbackController extends Controller
             }
         }
 
+        $media = [];
+        $mediaFiles = $data['type'] === 'review' ? $request->file('media', []) : [];
+        foreach ($mediaFiles as $file) {
+            if (! $file instanceof UploadedFile) {
+                continue;
+            }
+
+            $path = $file->store('customer-feedback', 'public');
+            if (! is_string($path) || $path === '') {
+                throw new RuntimeException('Impossible d’enregistrer un média de l’avis.');
+            }
+
+            $mimeType = $file->getMimeType() ?: 'application/octet-stream';
+            $media[] = [
+                'path' => $path,
+                'type' => str_starts_with($mimeType, 'video/') ? 'video' : 'image',
+                'mime_type' => $mimeType,
+            ];
+        }
+
         CustomerFeedback::create([
             'order_id' => $order->id,
             'product_id' => $data['type'] === 'review' ? $data['product_id'] : null,
@@ -71,6 +99,7 @@ class CustomerFeedbackController extends Controller
             'phone' => $order->phone,
             'rating' => $data['type'] === 'review' ? $data['rating'] : null,
             'message' => $data['message'],
+            'media' => $media ?: null,
             'status' => 'new',
         ]);
 
