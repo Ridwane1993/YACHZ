@@ -32,7 +32,8 @@ class SiteContentManagementTest extends TestCase
         $defaults['slides'][0]['project_cta'] = 'Parlons de ton setup';
         $defaults['slides'][1]['project_cta'] = 'Présente ton projet';
 
-        $response = $this->actingAs($admin)->put('/admin/contenus', [
+        $response = $this->actingAs($admin)->post('/admin/contenus', [
+            '_method' => 'put',
             'announcement' => $defaults['announcement'],
             'announcement_cta' => $defaults['announcement_cta'],
             'announcement_url' => $defaults['announcement_url'],

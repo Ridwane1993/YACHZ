@@ -55,7 +55,8 @@ function slidePreview(index) {
 }
 
 function save() {
-    form.post('/admin/contenus', { forceFormData: true, preserveScroll: true });
+    form.transform((data) => ({ ...data, _method: 'put' }))
+        .post('/admin/contenus', { forceFormData: true, preserveScroll: true });
 }
 
 onBeforeUnmount(() => Object.values(previews).forEach((preview) => {
