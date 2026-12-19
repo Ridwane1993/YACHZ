@@ -33,6 +33,7 @@ jobs:
         run: |
           ssh -i ~/.ssh/deploy_key -p 21098 \
             -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=30 -o ConnectionAttempts=3 \
             -o ServerAliveInterval=30 \
             yachwejc@162.0.232.191
 
