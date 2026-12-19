@@ -49,7 +49,7 @@ function submit() {
                 <button class="admin-text-button account-revoke" type="button" :disabled="form.items.length <= 1" @click="removeItem(index)">Retirer</button>
             </div>
             <label class="admin-checkbox"><input v-model="form.is_active" type="checkbox">Afficher sur le site</label>
-            <div class="admin-form-actions"><a href="/admin/setups">Annuler</a><button class="button button-dark" type="submit" :disabled="form.processing">{{ form.processing ? 'Enregistrement…' : 'Enregistrer le setup' }} <span>→</span></button></div>
+            <div class="admin-form-actions"><a href="/admin/setups">Annuler</a><button class="button button-dark" type="submit" :disabled="form.processing">{{ form.processing ? 'Enregistrement…' : 'Enregistrer le setup' }} <AppArrowIcon /></button></div>
         </form>
     </AdminLayout>
 </template>

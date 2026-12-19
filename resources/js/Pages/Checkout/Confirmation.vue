@@ -29,10 +29,10 @@ const freeDeliveryNote = copy.confirmation_free_delivery_note
             <p v-if="order.is_outside_coverage && !order.delivery_quote_confirmed" class="confirmation-note">{{ copy.confirmation_outside_note }}</p>
             <p v-else-if="order.is_outside_coverage && !order.is_demo" class="confirmation-copy">{{ deliveryConfirmed }}</p>
             <p v-else-if="!order.is_demo" class="confirmation-copy">{{ freeDeliveryNote }}</p>
-            <a v-if="whatsappUrl" class="button button-dark" :href="whatsappUrl" target="_blank" rel="noopener">{{ copy.confirmation_whatsapp }} <span>↗</span></a>
+            <a v-if="whatsappUrl" class="button button-dark" :href="whatsappUrl" target="_blank" rel="noopener">{{ copy.confirmation_whatsapp }} <AppArrowIcon direction="up-right" /></a>
             <p v-else class="confirmation-note">{{ copy.confirmation_whatsapp_unavailable }}</p>
-            <a class="text-link confirmation-back" :href="trackingUrl">{{ copy.confirmation_track }} <span>→</span></a>
-            <a class="text-link confirmation-back" href="/boutique">{{ copy.confirmation_back_to_shop }} <span>→</span></a>
+            <a class="text-link confirmation-back" :href="trackingUrl">{{ copy.confirmation_track }} <AppArrowIcon /></a>
+            <a class="text-link confirmation-back" href="/boutique">{{ copy.confirmation_back_to_shop }} <AppArrowIcon /></a>
         </main>
         <StoreFooter />
     </div>

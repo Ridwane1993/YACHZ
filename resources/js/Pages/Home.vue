@@ -75,18 +75,18 @@ function closeTeamVideo() {
                     <h1>{{ active.title }}</h1>
                     <p class="hero-description">{{ active.description }}</p>
                     <div class="hero-actions">
-                        <a class="button button-white" :href="active.href">{{ active.cta }} <span aria-hidden="true">↗</span></a>
-                        <a class="text-link text-link-light" href="#services">{{ copy.accueil_project_link }} <span aria-hidden="true">→</span></a>
+                        <a class="button button-white" :href="active.href">{{ active.cta }} <AppArrowIcon direction="up-right" /></a>
+                        <a class="text-link text-link-light" href="#services">{{ copy.accueil_project_link }} <AppArrowIcon /></a>
                     </div>
                 </div>
 
                 <div class="hero-bottom">
                     <span class="hero-caption">{{ copy.accueil_hero_caption }}</span>
                     <div class="slider-controls" :aria-label="copy.accueil_hero_label">
-                        <button class="slider-arrow" type="button" :aria-label="copy.accueil_slider_previous" @click="previousSlide">←</button>
+                        <button class="slider-arrow" type="button" :aria-label="copy.accueil_slider_previous" @click="previousSlide"><AppArrowIcon direction="left" /></button>
                         <button v-for="(slide, index) in slides" :key="slide.title" class="slider-dot" :class="{ 'is-active': activeSlide === index }" type="button" :aria-label="slideLabel(index)" :aria-current="activeSlide === index ? 'true' : undefined" @click="goToSlide(index)"></button>
                         <span class="slider-count">0{{ activeSlide + 1 }} <i>/</i> 0{{ slides.length }}</span>
-                        <button class="slider-arrow" type="button" :aria-label="copy.accueil_slider_next" @click="nextSlide">→</button>
+                        <button class="slider-arrow" type="button" :aria-label="copy.accueil_slider_next" @click="nextSlide"><AppArrowIcon /></button>
                     </div>
                 </div>
             </section>
@@ -111,15 +111,15 @@ function closeTeamVideo() {
                         <div class="product-image-wrap">
                             <img :src="product.image" :alt="product.alt" loading="lazy">
                             <span class="product-index">0{{ index + 1 }}</span>
-                            <span class="product-arrow" aria-hidden="true">↗</span>
+                            <span class="product-arrow"><AppArrowIcon direction="up-right" /></span>
                         </div>
                         <div class="product-card-meta">
                     <div><p>{{ product.category }}</p><h3>{{ product.name }}</h3></div>
-                            <span class="meta-arrow" aria-hidden="true">→</span>
+                            <span class="meta-arrow"><AppArrowIcon /></span>
                         </div>
                     </a>
                 </div>
-                <a class="button button-dark collection-cta" href="#setups">{{ copy.accueil_collection_button }} <span aria-hidden="true">→</span></a>
+                <a class="button button-dark collection-cta" href="#setups">{{ copy.accueil_collection_button }} <AppArrowIcon /></a>
             </section>
 
             <section id="setups" class="setup-feature">
@@ -131,7 +131,7 @@ function closeTeamVideo() {
                     <p class="eyebrow eyebrow-light"><span></span>{{ copy.accueil_setup_eyebrow }}</p>
                     <h2>{{ copy.accueil_setup_title }}</h2>
                     <p>{{ copy.accueil_setup_description }}</p>
-                    <a class="button button-outline-light" href="#inspiration">{{ copy.accueil_setup_button }} <span aria-hidden="true">↗</span></a>
+                    <a class="button button-outline-light" href="#inspiration">{{ copy.accueil_setup_button }} <AppArrowIcon direction="up-right" /></a>
                     <div class="setup-indexes"><span>{{ copy.accueil_setup_profile_1 }}</span><span>{{ copy.accueil_setup_profile_2 }}</span><span>{{ copy.accueil_setup_profile_3 }}</span><span>{{ copy.accueil_setup_profile_4 }}</span></div>
                 </div>
             </section>
@@ -144,20 +144,20 @@ function closeTeamVideo() {
                     </div>
                     <div class="services-side-copy">
                         <p>{{ copy.accueil_services_description }}</p>
-                        <a class="text-link" href="#devis">{{ copy.accueil_services_link }} <span aria-hidden="true">↗</span></a>
+                        <a class="text-link" href="#devis">{{ copy.accueil_services_link }} <AppArrowIcon direction="up-right" /></a>
                     </div>
                 </div>
 
                 <div class="services-grid">
                     <a v-for="service in services" :key="service.number" class="service-card" href="/services">
-                        <div class="service-image"><img :src="service.image" :alt="service.title" loading="lazy"><span>{{ service.number }}</span><b aria-hidden="true">↗</b></div>
+                        <div class="service-image"><img :src="service.image" :alt="service.title" loading="lazy"><span>{{ service.number }}</span><b><AppArrowIcon direction="up-right" /></b></div>
                         <h3>{{ service.title }}</h3>
                     </a>
                 </div>
 
                 <div id="devis" class="quote-banner">
                     <div><span class="quote-kicker">{{ copy.accueil_quote_kicker }}</span><h3>{{ copy.accueil_quote_title }}</h3></div>
-                    <a class="button button-white" href="/services">{{ copy.accueil_quote_button }} <span aria-hidden="true">↗</span></a>
+                    <a class="button button-white" href="/services">{{ copy.accueil_quote_button }} <AppArrowIcon direction="up-right" /></a>
                 </div>
             </section>
 
@@ -166,7 +166,7 @@ function closeTeamVideo() {
                     <p class="eyebrow eyebrow-light"><span></span>{{ copy.accueil_inspiration_eyebrow }}</p>
                     <h2>{{ copy.accueil_inspiration_title }}</h2>
                     <p>{{ copy.accueil_inspiration_description }}</p>
-                    <a class="text-link text-link-light" href="#bureaux">{{ copy.accueil_inspiration_button }} <span aria-hidden="true">→</span></a>
+                    <a class="text-link text-link-light" href="#bureaux">{{ copy.accueil_inspiration_button }} <AppArrowIcon /></a>
                 </div>
                 <div class="inspiration-photos">
                     <figure class="inspiration-photo inspiration-photo-tall"><img :src="copy.accueil_inspiration_image_1" :alt="copy.accueil_inspiration_image_1_alt" loading="lazy"><figcaption>{{ copy.accueil_inspiration_caption_1 }}</figcaption></figure>
@@ -227,7 +227,7 @@ function closeTeamVideo() {
                     <details>
                         <summary>{{ copy.accueil_faq_q4 }} <span aria-hidden="true">+</span></summary>
                         <p>{{ copy.accueil_faq_a4 }}</p>
-                        <a class="text-link" :href="whatsappHref" target="_blank" rel="noopener noreferrer">{{ copy.accueil_faq_whatsapp_link }} <span aria-hidden="true">↗</span></a>
+                        <a class="text-link" :href="whatsappHref" target="_blank" rel="noopener noreferrer">{{ copy.accueil_faq_whatsapp_link }} <AppArrowIcon direction="up-right" /></a>
                     </details>
                 </div>
             </section>
@@ -238,7 +238,7 @@ function closeTeamVideo() {
                     <h2>{{ settings.club_title }}</h2>
                 </div>
                 <p>{{ settings.club_description }}</p>
-                <a class="button button-white" :href="settings.club_button_url">{{ settings.club_button_label }} <span aria-hidden="true">↗</span></a>
+                <a class="button button-white" :href="settings.club_button_url">{{ settings.club_button_label }} <AppArrowIcon direction="up-right" /></a>
             </section>
         </main>
         <StoreFooter />

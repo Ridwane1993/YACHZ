@@ -7,6 +7,7 @@ import '@fontsource/poppins/700.css';
 import '@fontsource/poppins/800.css';
 import { createApp, h } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
+import AppArrowIcon from './Components/AppArrowIcon.vue';
 
 createInertiaApp({
     title: (title) => title ? `${title} - YACHZ` : 'YACHZ',
@@ -15,7 +16,7 @@ createInertiaApp({
         return pages[`./Pages/${name}.vue`];
     },
     setup({ el, App, props, plugin }) {
-        createApp({ render: () => h(App, props) }).use(plugin).mount(el);
+        createApp({ render: () => h(App, props) }).component('AppArrowIcon', AppArrowIcon).use(plugin).mount(el);
     },
     progress: { color: '#111111' },
 });

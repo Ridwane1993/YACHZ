@@ -11,7 +11,7 @@ const copy = page.props.siteSettings.copy;
     <div class="announcement-bar">
         <span>{{ copy.navigation_announcement_brand }}</span>
         <p>{{ page.props.siteSettings?.announcement }}</p>
-        <Link :href="page.props.siteSettings?.announcement_url || '/services'">{{ page.props.siteSettings?.announcement_cta }} <span aria-hidden="true">↗</span></Link>
+        <Link :href="page.props.siteSettings?.announcement_url || '/services'">{{ page.props.siteSettings?.announcement_cta }} <AppArrowIcon direction="up-right" /></Link>
     </div>
     <header class="site-header">
         <Link class="wordmark" href="/" :aria-label="copy.navigation_home_aria">{{ copy.navigation_announcement_brand }}<span>®</span></Link>

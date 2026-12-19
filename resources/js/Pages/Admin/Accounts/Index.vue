@@ -40,7 +40,7 @@ function deleteAccount(user) {
                     <label class="form-field">Mot de passe provisoire<input v-model="createForm.password" type="password" autocomplete="new-password" minlength="12" required><small v-if="createForm.errors.password">{{ createForm.errors.password }}</small></label>
                     <label class="form-field">Confirmer le mot de passe<input v-model="createForm.password_confirmation" type="password" autocomplete="new-password" minlength="12" required></label>
                 </div>
-                <button class="button button-dark" type="submit" :disabled="createForm.processing">{{ createForm.processing ? 'Création…' : 'Créer le compte en attente' }} <span>→</span></button>
+                <button class="button button-dark" type="submit" :disabled="createForm.processing">{{ createForm.processing ? 'Création…' : 'Créer le compte en attente' }} <AppArrowIcon /></button>
             </form>
         </section>
 

@@ -19,7 +19,7 @@ function submit() { form.get('/suivi', { preserveState: true, preserveScroll: tr
             <header class="store-page-heading"><p class="eyebrow"><span></span>{{ copy.suivi_eyebrow }}</p><h1>{{ copy.suivi_title }}</h1><p>{{ copy.suivi_description }}</p></header>
             <form class="tracking-form" @submit.prevent="submit">
                 <label class="form-field">{{ copy.suivi_token_label }}<input v-model="form.token" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="36" required></label>
-                <button class="button button-dark" type="submit">{{ copy.suivi_search }} <span>→</span></button>
+                <button class="button button-dark" type="submit">{{ copy.suivi_search }} <AppArrowIcon /></button>
             </form>
             <div v-if="searched && !order" class="tracking-result">{{ copy.suivi_not_found }}</div>
             <section v-if="order" class="tracking-result tracking-order">

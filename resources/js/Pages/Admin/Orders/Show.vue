@@ -65,14 +65,14 @@ async function copyCourierLink() {
             </div>
             <label v-if="order.payment_method === 'cod'" class="admin-checkbox order-payment-check"><input v-model="form.mark_payment_received" type="checkbox" :disabled="order.payment_status === 'received'">{{ order.payment_status === 'received' ? `Paiement encaissé le ${order.payment_received_at}` : 'Confirmer l’encaissement du paiement par le livreur' }}</label>
             <small v-if="form.errors.mark_payment_received" class="field-error">{{ form.errors.mark_payment_received }}</small>
-            <button class="button button-dark" type="submit" :disabled="form.processing">{{ form.processing ? 'Enregistrement…' : 'Enregistrer les changements' }} <span>→</span></button>
+            <button class="button button-dark" type="submit" :disabled="form.processing">{{ form.processing ? 'Enregistrement…' : 'Enregistrer les changements' }} <AppArrowIcon /></button>
         </form>
         <section v-if="order.courier_portal_url || order.delivery_proof_url" class="admin-panel courier-order-links">
             <h2>Suivi de la livraison</h2>
             <p v-if="order.courier_portal_url">Partage ce lien avec le livreur pour afficher les coordonnées du client et confirmer la livraison avec une photo.</p>
             <div class="courier-order-actions">
                 <button v-if="order.courier_portal_url" class="button button-dark" type="button" @click="copyCourierLink">{{ copied ? 'Lien copié' : 'Copier le lien du livreur' }}</button>
-                <a v-if="order.delivery_proof_url" class="text-link" :href="order.delivery_proof_url" target="_blank" rel="noopener">Voir la preuve de livraison →</a>
+                <a v-if="order.delivery_proof_url" class="text-link" :href="order.delivery_proof_url" target="_blank" rel="noopener">Voir la preuve de livraison <AppArrowIcon /></a>
             </div>
         </section>
     </AdminLayout>

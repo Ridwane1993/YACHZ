@@ -35,10 +35,10 @@ function removeItem(item) {
                         <div class="cart-item-total"><strong>{{ money(item.line_total) }} FCFA</strong><button type="button" @click="removeItem(item)">{{ copy.panier_remove }}</button></div>
                     </article>
                 </div>
-                <aside class="cart-summary"><p class="eyebrow"><span></span>{{ copy.panier_summary }}</p><div><span>{{ copy.panier_subtotal }}</span><b>{{ money(subtotal) }} FCFA</b></div><div v-if="bundleDiscount.amount"><span>{{ copy.commande_discount_label }} · {{ bundleDiscount.name }}</span><b>− {{ money(bundleDiscount.amount) }} FCFA</b></div><div><span>{{ copy.panier_delivery }}</span><b>{{ copy.panier_free_delivery }}</b></div><div class="cart-total"><span>{{ copy.panier_provisional_total }}</span><b>{{ money(provisionalTotal()) }} FCFA</b></div><a class="button button-dark" href="/commande">{{ copy.panier_continue }} <span>→</span></a><p>{{ copy.panier_delivery_note }}</p></aside>
+                <aside class="cart-summary"><p class="eyebrow"><span></span>{{ copy.panier_summary }}</p><div><span>{{ copy.panier_subtotal }}</span><b>{{ money(subtotal) }} FCFA</b></div><div v-if="bundleDiscount.amount"><span>{{ copy.commande_discount_label }} · {{ bundleDiscount.name }}</span><b>− {{ money(bundleDiscount.amount) }} FCFA</b></div><div><span>{{ copy.panier_delivery }}</span><b>{{ copy.panier_free_delivery }}</b></div><div class="cart-total"><span>{{ copy.panier_provisional_total }}</span><b>{{ money(provisionalTotal()) }} FCFA</b></div><a class="button button-dark" href="/commande">{{ copy.panier_continue }} <AppArrowIcon /></a><p>{{ copy.panier_delivery_note }}</p></aside>
             </div>
 
-            <div v-else class="cart-empty"><p class="eyebrow"><span></span>{{ copy.panier_empty_eyebrow }}</p><h2>{{ copy.panier_empty_title }}</h2><a class="button button-dark" href="/boutique">{{ copy.panier_shop_button }} <span>→</span></a></div>
+            <div v-else class="cart-empty"><p class="eyebrow"><span></span>{{ copy.panier_empty_eyebrow }}</p><h2>{{ copy.panier_empty_title }}</h2><a class="button button-dark" href="/boutique">{{ copy.panier_shop_button }} <AppArrowIcon /></a></div>
         </main>
         <StoreFooter />
     </div>

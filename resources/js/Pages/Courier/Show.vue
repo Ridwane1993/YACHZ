@@ -45,7 +45,7 @@ function submit() {
                     <label class="form-field">{{ copy.livreur_proof_label }}<input type="file" accept="image/jpeg,image/png,image/webp" required @change="chooseProof"><small v-if="form.errors.proof">{{ form.errors.proof }}</small></label>
                     <label class="terms-choice"><input v-model="form.confirmation" type="checkbox" required><span>{{ copy.livreur_confirmation }}</span></label>
                     <small v-if="form.errors.confirmation" class="field-error">{{ form.errors.confirmation }}</small>
-                    <button class="button button-dark" type="submit" :disabled="form.processing || !form.proof">{{ form.processing ? copy.livreur_processing : copy.livreur_submit }} <span>→</span></button>
+                    <button class="button button-dark" type="submit" :disabled="form.processing || !form.proof">{{ form.processing ? copy.livreur_processing : copy.livreur_submit }} <AppArrowIcon /></button>
                 </form>
                 <p v-else class="courier-delivered-note">{{ copy.livreur_not_active }}</p>
             </section>

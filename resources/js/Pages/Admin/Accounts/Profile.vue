@@ -25,7 +25,7 @@ function updateProfile() {
                     <label class="form-field">Nouveau mot de passe (facultatif)<input v-model="form.new_password" type="password" autocomplete="new-password" minlength="12"><small v-if="form.errors.new_password">{{ form.errors.new_password }}</small></label>
                     <label class="form-field">Confirmer le nouveau mot de passe<input v-model="form.new_password_confirmation" type="password" autocomplete="new-password" minlength="12"></label>
                 </div>
-                <button class="button button-dark" type="submit" :disabled="form.processing">{{ form.processing ? 'Mise à jour…' : 'Enregistrer mes identifiants' }} <span>→</span></button>
+                <button class="button button-dark" type="submit" :disabled="form.processing">{{ form.processing ? 'Mise à jour…' : 'Enregistrer mes identifiants' }} <AppArrowIcon /></button>
             </form>
         </section>
     </AdminLayout>

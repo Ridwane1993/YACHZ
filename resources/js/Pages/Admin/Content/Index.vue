@@ -124,7 +124,7 @@ onBeforeUnmount(() => Object.values(previews).forEach((preview) => {
             </div>
 
             <div class="admin-form-actions">
-                <button class="button button-dark" type="submit" :disabled="form.processing">{{ form.processing ? 'Enregistrement…' : 'Enregistrer les contenus' }} <span>→</span></button>
+                <button class="button button-dark" type="submit" :disabled="form.processing">{{ form.processing ? 'Enregistrement…' : 'Enregistrer les contenus' }} <AppArrowIcon /></button>
             </div>
         </form>
     </AdminLayout>

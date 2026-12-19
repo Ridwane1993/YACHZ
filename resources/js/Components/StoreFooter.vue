@@ -9,7 +9,7 @@ const copy = usePage().props.siteSettings.copy;
         <div class="footer-top">
             <a class="wordmark footer-wordmark" href="/">{{ copy.navigation_announcement_brand }}<span>®</span></a>
             <p>{{ copy.navigation_footer_description }}</p>
-            <a class="back-top" href="#top">{{ copy.navigation_back_to_top }} <span aria-hidden="true">↑</span></a>
+            <a class="back-top" href="#top">{{ copy.navigation_back_to_top }} <AppArrowIcon direction="up" /></a>
         </div>
         <div class="footer-bottom">
             <span>{{ copy.navigation_copyright }}</span>
