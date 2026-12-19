@@ -234,7 +234,7 @@ function closeTeamVideo() {
 
             <section id="club" class="club-banner">
                 <div>
-                    <p class="eyebrow eyebrow-light"><span></span>{{ settings.club_eyebrow }}</p>
+                    <p class="eyebrow"><span></span>{{ settings.club_eyebrow }}</p>
                     <h2>{{ settings.club_title }}</h2>
                 </div>
                 <p>{{ settings.club_description }}</p>
