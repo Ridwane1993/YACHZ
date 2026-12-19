@@ -21,10 +21,15 @@ class CustomerFeedbackController extends Controller
     public function index(Request $request): Response
     {
         $data = $request->validate(['product_id' => ['nullable', 'integer', 'exists:products,id']]);
+        $products = Product::query()->where('is_active', true);
+
+        if (isset($data['product_id'])) {
+            $products->orWhere('id', $data['product_id']);
+        }
 
         return Inertia::render('Feedback/Index', [
-            'products' => Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
-            'selectedProductId' => $data['product_id'] ?? null,
+            'products' => $products->orderBy('name')->get(['id', 'name']),
+            'selectedProductId' => isset($data['product_id']) ? (int) $data['product_id'] : null,
         ]);
     }
 

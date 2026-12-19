@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CustomerFeedback;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -43,6 +44,26 @@ class OrderTrackingController extends Controller
     private function orderDetails(Order $order): array
     {
         $order->loadMissing(['items', 'courier']);
+        $reviewItems = collect();
+
+        if ($order->status === 'delivered') {
+            $reviewedProductIds = CustomerFeedback::query()
+                ->where('order_id', $order->id)
+                ->where('type', 'review')
+                ->pluck('product_id')
+                ->filter()
+                ->map(fn ($productId) => (int) $productId)
+                ->all();
+
+            $reviewItems = $order->items
+                ->filter(fn ($item) => $item->product_id && ! in_array((int) $item->product_id, $reviewedProductIds, true))
+                ->unique('product_id')
+                ->map(fn ($item) => [
+                    'product_id' => (int) $item->product_id,
+                    'name' => $item->product_name,
+                ])
+                ->values();
+        }
 
         return [
                 'number' => $order->order_number,
@@ -61,6 +82,7 @@ class OrderTrackingController extends Controller
                     ? ['name' => $order->courier->name, 'phone' => $order->courier->phone]
                     : ($order->courier_name ? ['name' => $order->courier_name, 'phone' => $order->courier_phone] : null),
                 'items' => $order->items->map(fn ($item) => ['name' => $item->product_name, 'quantity' => $item->quantity, 'variant' => $item->variant]),
+                'review_items' => $reviewItems,
         ];
     }
 }

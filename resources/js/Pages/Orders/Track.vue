@@ -31,6 +31,14 @@ function submit() { form.get('/suivi', { preserveState: true, preserveScroll: tr
                 <p v-else-if="!order.is_demo" class="tracking-payment">{{ copy.suivi_payment_note.replace('{method}', order.cod_payment_type === 'mobile_money' ? copy.commande_mobile_money : copy.commande_cash) }}</p>
                 <div v-if="order.courier" class="tracking-courier"><b>{{ copy.suivi_courier }}</b><span>{{ order.courier.name }}</span><a :href="`tel:${order.courier.phone}`">{{ order.courier.phone }}</a></div>
                 <p v-if="order.delivered_at" class="tracking-delivered">{{ copy.suivi_delivered_on.replace('{date}', order.delivered_at) }}</p>
+                <div v-if="order.status === 'delivered' && order.review_items?.length" class="tracking-review">
+                    <p>Votre commande a été livrée. Partagez votre avis sur les produits reçus :</p>
+                    <div class="tracking-review-actions">
+                        <a v-for="item in order.review_items" :key="item.product_id" class="button button-dark" :href="`/avis-support?product_id=${item.product_id}`">
+                            Donner mon avis sur {{ item.name }} <AppArrowIcon />
+                        </a>
+                    </div>
+                </div>
             </section>
         </main>
         <StoreFooter />

@@ -27,7 +27,7 @@ class OrderController extends Controller
             'orders' => Order::query()->with(['items:id,order_id,product_name,quantity'])->latest()->limit(100)->get(),
             'statusOptions' => [
                 'awaiting_payment' => ['awaiting_payment', 'cancelled'],
-                'awaiting_confirmation' => ['awaiting_confirmation', 'preparing', 'cancelled'],
+                'awaiting_confirmation' => ['awaiting_confirmation', 'preparing', 'out_for_delivery', 'cancelled'],
                 'paid' => ['paid', 'preparing', 'cancelled'],
                 'preparing' => ['preparing', 'out_for_delivery', 'cancelled'],
                 'out_for_delivery' => ['out_for_delivery', 'delivered', 'cancelled'],
@@ -80,7 +80,7 @@ class OrderController extends Controller
             'couriers' => Courier::query()->where('is_active', true)->orWhereKey($order->courier_id)->orderBy('name')->get(['id', 'name', 'phone']),
             'statusOptions' => [
                 'awaiting_payment' => ['awaiting_payment', 'cancelled'],
-                'awaiting_confirmation' => ['awaiting_confirmation', 'preparing', 'cancelled'],
+                'awaiting_confirmation' => ['awaiting_confirmation', 'preparing', 'out_for_delivery', 'cancelled'],
                 'paid' => ['paid', 'preparing', 'cancelled'],
                 'preparing' => ['preparing', 'out_for_delivery', 'cancelled'],
                 'out_for_delivery' => ['out_for_delivery', 'delivered', 'cancelled'],
@@ -108,7 +108,7 @@ class OrderController extends Controller
 
         $allowed = [
             'awaiting_payment' => ['awaiting_payment', 'cancelled'],
-            'awaiting_confirmation' => ['awaiting_confirmation', 'preparing', 'cancelled'],
+            'awaiting_confirmation' => ['awaiting_confirmation', 'preparing', 'out_for_delivery', 'cancelled'],
             'paid' => ['paid', 'preparing', 'cancelled'],
             'preparing' => ['preparing', 'out_for_delivery', 'cancelled'],
             'out_for_delivery' => ['out_for_delivery', 'delivered', 'cancelled'],
@@ -133,7 +133,7 @@ class OrderController extends Controller
                 abort(422, 'Confirme d’abord avec le client la possibilité et les frais de livraison hors zone.');
             }
 
-            if ($next === 'preparing' && ! $lockedOrder->stock_reserved_at) {
+            if (in_array($next, ['preparing', 'out_for_delivery'], true) && ! $lockedOrder->stock_reserved_at) {
                 foreach ($lockedOrder->items as $item) {
                     if (! $item->product_id) {
                         continue;
