@@ -83,6 +83,25 @@ class ProductController extends Controller
         return back()->with('success', 'Visibilité du produit mise à jour.');
     }
 
+    public function destroy(Product $product): RedirectResponse
+    {
+        if ($product->setups()->exists()) {
+            return back()->with('notice', 'Ce produit est utilisé dans un setup et ne peut pas être supprimé. Retire-le d’abord des setups concernés.');
+        }
+
+        $imagePath = Str::startsWith($product->image_path, '/storage/')
+            ? Str::after($product->image_path, '/storage/')
+            : null;
+
+        $product->delete();
+
+        if ($imagePath !== null) {
+            Storage::disk('public')->delete($imagePath);
+        }
+
+        return redirect()->route('admin.products.index')->with('success', 'Produit supprimé.');
+    }
+
     private function validated(Request $request, bool $requireImage = false): array
     {
         return $request->validate([

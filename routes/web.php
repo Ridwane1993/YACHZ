@@ -66,6 +66,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/produits/{product}/modifier', [AdminProductController::class, 'edit'])->name('products.edit');
     Route::put('/produits/{product}', [AdminProductController::class, 'update'])->name('products.update');
     Route::patch('/produits/{product}/visibilite', [AdminProductController::class, 'toggle'])->name('products.toggle');
+    Route::delete('/produits/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
     Route::get('/setups', [AdminSetupController::class, 'index'])->name('setups.index');
     Route::get('/setups/creer', [AdminSetupController::class, 'create'])->name('setups.create');
     Route::post('/setups', [AdminSetupController::class, 'store'])->name('setups.store');
