@@ -22,6 +22,7 @@ class HomeController extends Controller
                 'name' => $product->name,
                 'slug' => $product->slug,
                 'category' => $product->category->name,
+                'price' => $product->price,
                 'image' => $product->image_path,
                 'alt' => $product->name,
             ]);

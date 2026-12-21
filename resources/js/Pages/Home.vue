@@ -10,6 +10,7 @@ const props = defineProps({
     products: { type: Array, required: true },
 });
 
+const money = (amount) => new Intl.NumberFormat('fr-FR').format(amount);
 const activeSlide = ref(0);
 const active = computed(() => props.slides[activeSlide.value]);
 const settings = usePage().props.siteSettings;
@@ -34,7 +35,15 @@ const teamVideos = [
     'video_2026-12-14_16-20-51.mp4',
     'video_2026-12-14_16-21-02.mp4',
     'video_2026-12-14_16-21-12.mp4',
-].map((file, index) => ({ file: `/videos/${file}`, number: String(index + 1).padStart(2, '0') }));
+].map((file, index) => {
+    const number = String(index + 1).padStart(2, '0');
+
+    return {
+        file: `/videos/${file}`,
+        poster: `/images/team-videos/${number}.jpg`,
+        number,
+    };
+});
 let timer;
 
 function goToSlide(index) {
@@ -114,7 +123,7 @@ function closeTeamVideo() {
                             <span class="product-arrow"><AppArrowIcon direction="up-right" /></span>
                         </div>
                         <div class="product-card-meta">
-                    <div><p>{{ product.category }}</p><h3>{{ product.name }}</h3></div>
+                            <div><p>{{ product.category }}</p><h3>{{ product.name }}</h3><span class="product-card-price">{{ money(product.price) }} FCFA</span></div>
                             <span class="meta-arrow"><AppArrowIcon /></span>
                         </div>
                     </a>
@@ -185,9 +194,7 @@ function closeTeamVideo() {
                 <div class="team-videos-grid">
                     <article v-for="video in teamVideos" :key="video.file" class="team-video-card">
                         <button class="team-video-preview" type="button" :aria-label="copy.accueil_video_play.replace('{number}', video.number)" @click="selectedTeamVideo = video">
-                            <video muted playsinline preload="metadata" tabindex="-1" aria-hidden="true">
-                                <source :src="video.file" type="video/mp4">
-                            </video>
+                            <img :src="video.poster" alt="" loading="lazy" decoding="async">
                             <span class="team-video-play" aria-hidden="true">▶</span>
                         </button>
                         <div class="team-video-caption"><span>{{ copy.accueil_community_eyebrow }}</span><span>{{ copy.accueil_video_count.replace('{number}', video.number) }}</span></div>
@@ -197,7 +204,7 @@ function closeTeamVideo() {
                     <div v-if="selectedTeamVideo" class="team-video-modal" role="presentation" @click.self="closeTeamVideo" @keydown.esc="closeTeamVideo">
                         <div class="team-video-dialog" role="dialog" aria-modal="true" :aria-label="copy.accueil_video_dialog">
                             <button class="team-video-close" type="button" :aria-label="copy.accueil_video_close" @click="closeTeamVideo">×</button>
-                            <video :key="selectedTeamVideo.file" controls autoplay playsinline>
+                            <video :key="selectedTeamVideo.file" controls playsinline webkit-playsinline preload="metadata" :poster="selectedTeamVideo.poster">
                                 <source :src="selectedTeamVideo.file" type="video/mp4">
                                 Votre navigateur ne peut pas lire cette vidéo.
                             </video>
@@ -244,3 +251,20 @@ function closeTeamVideo() {
         <StoreFooter />
     </div>
 </template>
+
+<style scoped>
+.product-card-price {
+    display: block;
+    margin-top: 7px;
+    color: #555;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .product-card-price {
+        margin-top: 5px;
+        font-size: 9px;
+    }
+}
+</style>
